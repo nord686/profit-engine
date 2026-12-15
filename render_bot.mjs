@@ -57,16 +57,19 @@ async function analyzeToken(address, hint = {}) {
     return {
       symbol: top.baseToken?.symbol || '?', name: top.baseToken?.name || '',
       address, price, liq: Math.round(liq), vol: Math.round(vol), mcap: Math.round(mcap),
+      volH1: Math.round(+top.volume?.h1 || 0),
+      pc: { m5: +top.priceChange?.m5 || 0, h1: +top.priceChange?.h1 || 0, h6: +top.priceChange?.h6 || 0, h24: +top.priceChange?.h24 || 0 },
       ageMin, rug, pass, assetClass: 'meme', source: hint.source || 'dexscreener_profiles',
     };
   } catch { return null; }
 }
 
-async function marketOnce() {
+async function marketOnce(prefetchedTrending) {
   const out = { at: new Date().toISOString(), gtTrending: [], movers1h: [], movers24h: [], majors: [] };
   try {
-    const gt = await jget(GT + 'trending_pools?page=1', 15000);
-    out.gtTrending = (gt.data || []).slice(0, 15).map(pool => {
+    let gtData = prefetchedTrending;
+    if (!gtData) { const gt = await jget(GT + 'trending_pools?page=1', 15000); gtData = gt.data; }
+    out.gtTrending = (gtData || []).slice(0, 15).map(pool => {
       const a = pool.attributes || {};
       return {
         name: a.name, pool: a.address,
@@ -78,6 +81,14 @@ async function marketOnce() {
       };
     });
   } catch (e) { out.gtError = String(e?.message || e); }
+  if (!out.gtTrending.length) {
+    out.gtTrending = (state.latest.candidates || []).slice(0, 15).map(c => ({
+      name: c.symbol + '/USD', pool: null, baseAddr: c.address, price: c.price, liq: c.liq, fdv: c.mcap,
+      ch: { m5: c.pc?.m5 || 0, m15: 0, h1: c.pc?.h1 || 0, h6: c.pc?.h6 || 0, h24: c.pc?.h24 || 0 },
+      vol: { h1: c.volH1 || 0, h24: c.vol || 0 }, source: 'dexscreener_fallback',
+    }));
+    out.gtFallbackFromDex = out.gtTrending.length > 0;
+  }
   try {
     const cp = await jget(CP, 20000);
     const rows = (Array.isArray(cp) ? cp : []).map(x => {
@@ -129,6 +140,7 @@ async function analyzeAlt(address, hint = {}) {
 
 async function scanOnce() {
   const candidates = [];
+  let gtTrendingData = null;
   try {
     const seen = new Set();
     const profiles = ((await jget(DEX_PROFILES)) || []).filter(p => p.chainId === 'solana').slice(0, 25);
@@ -140,7 +152,8 @@ async function scanOnce() {
     }
     try {
       const gt = await jget(GT + 'trending_pools?page=1', 15000);
-      for (const pool of (gt.data || []).slice(0, 20)) {
+      gtTrendingData = gt.data || [];
+      for (const pool of gtTrendingData.slice(0, 20)) {
         const addr = (pool?.relationships?.base_token?.data?.id || '').replace(/^solana_/, '');
         if (!addr || seen.has(addr)) continue;
         seen.add(addr);
@@ -169,7 +182,7 @@ async function scanOnce() {
   } catch (e) {
     state.lastError = String(e?.message || e);
   }
-  try { await marketOnce(); } catch {}
+  try { await marketOnce(gtTrendingData); } catch {}
 }
 
 async function prices(addrs) {
