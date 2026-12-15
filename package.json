@@ -1,0 +1,7 @@
+{
+  "name": "profit-engine",
+  "version": "1.0.0",
+  "type": "module",
+  "engines": { "node": ">=18" },
+  "scripts": { "start": "node render_bot.mjs" }
+}
