@@ -1,0 +1,31 @@
+name: ProfitEngine keepalive
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: profitengine-keepalive
+  cancel-in-progress: true
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ping Render core and Cloudflare Worker
+        run: |
+          set -euo pipefail
+          echo "Render health:"
+          curl -fsS -m 30 "https://profit-engine-d4ol.onrender.com/health"
+          echo
+          echo "Worker latest:"
+          curl -fsS -m 30 -A "ProfitEngine-Keepalive/1.0" "https://meme-scan.nord686.workers.dev/latest" | head -c 300
+          echo
+          echo "Worker opps:"
+          curl -fsS -m 30 -A "ProfitEngine-Keepalive/1.0" "https://meme-scan.nord686.workers.dev/opps" | head -c 200
+          echo
