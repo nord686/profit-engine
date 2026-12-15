@@ -625,7 +625,17 @@ const server = http.createServer(async (req, res) => {
   const u = new URL(req.url, 'http://x');
   if (u.pathname === '/desk' || u.pathname === '/desk/') {
     try {
-      const html = fs.readFileSync(new URL('./docs/desk.html', import.meta.url), 'utf8');
+      let html = fs.readFileSync(new URL('./docs/desk.html', import.meta.url), 'utf8');
+      const pre = (u.searchParams.get('preload') || '').trim();
+      if (pre) {
+        try {
+          const out = await buildPlan(new URL('http://x/plan?mint=' + encodeURIComponent(pre)));
+          if (out && out.ok) {
+            const safe = JSON.stringify(out).replace(/</g, '\\u003c');
+            html = html.replace('<script>\nconst API', '<script>window.__PLAN__=' + safe + ';</script>\n<script>\nconst API');
+          }
+        } catch (e) { /* fall back to live fetch */ }
+      }
       res.setHeader('content-type', 'text/html; charset=utf-8');
       return res.end(html);
     } catch (e) { res.statusCode = 500; return res.end(JSON.stringify({ ok: false, error: 'desk.html missing' })); }
