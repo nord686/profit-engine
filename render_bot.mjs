@@ -1,5 +1,5 @@
 // ProfitEngine — 24/7 off-device core (Render Web Service, free plan)
-// Multi-source radar: DexScreener profiles + GeckoTerminal trending/top pools + CoinPaprika market movers.
+// Multi-source radar: DexScreener profiles + GeckoTerminal trending/top pools + CoinPaprika movers + opportunity feeds.
 import http from 'node:http';
 
 const PORT = process.env.PORT || 3000;
@@ -10,6 +10,10 @@ const DEX_TOKENS = 'https://api.dexscreener.com/latest/dex/tokens/';
 const RUG = 'https://api.rugcheck.xyz/v1/tokens/';
 const GT = 'https://api.geckoterminal.com/api/v2/networks/solana/';
 const CP = 'https://api.coinpaprika.com/v1/tickers?limit=250';
+const ST = 'https://earn.superteam.fun/api/listings?take=100';
+const GH_BOUNTY = 'https://api.github.com/search/issues?q=label%3Abounty+state%3Aopen&sort=updated&order=desc&per_page=20';
+const YIELDS = 'https://yields.llama.fi/pools';
+const AIRDROPS_RSS = 'https://airdrops.io/feed/';
 
 const CFG = {
   minLiq: 10000, minVol: 25000, minMcap: 50000, maxMcap: 5000000, maxTop10: 50, minAgeMin: 15,
@@ -22,6 +26,7 @@ const state = {
   scans: 0, lastScanAt: null, lastError: null,
   latest: { total: 0, passed: 0, candidates: [] },
   market: { at: null, gtTrending: [], movers1h: [], movers24h: [], majors: [] },
+  feeds: { at: null, superteam: [], github: [], yields: [], airdrops: [] },
 };
 
 const DANGER = /unlocked|not locked|not burned|mint authority|freeze authority|low liquidity|copycat|honeypot|transfer fee|blacklist/i;
@@ -138,6 +143,43 @@ async function analyzeAlt(address, hint = {}) {
   } catch { return null; }
 }
 
+// Off-device opportunity feeds for ProfitEngine (public sources, no auth).
+async function feedOnce() {
+  const out = { at: new Date().toISOString(), superteam: [], github: [], yields: [], airdrops: [] };
+  try {
+    const st = await jget(ST, 15000);
+    const now = Date.now();
+    out.superteam = (Array.isArray(st) ? st : [])
+      .filter(x => x && x.status === 'OPEN' && x.deadline && Date.parse(x.deadline) > now)
+      .map(x => ({ id: x.id, title: x.title, type: x.type, reward: x.rewardAmount, token: x.token, deadline: x.deadline, slug: x.slug, url: 'https://earn.superteam.fun/listing/' + x.slug }))
+      .sort((a, b) => (b.reward || 0) - (a.reward || 0));
+  } catch (e) { out.superteamError = String(e?.message || e); }
+  try {
+    const gh = await jget(GH_BOUNTY, 15000);
+    out.github = (gh.items || []).map(x => ({
+      title: x.title, url: x.html_url, repo: (x.repository_url || '').split('/repos/')[1],
+      labels: (x.labels || []).map(l => l.name), comments: x.comments, updated: x.updated_at,
+    }));
+  } catch (e) { out.githubError = String(e?.message || e); }
+  try {
+    const yl = await jget(YIELDS, 45000);
+    out.yields = (yl.data || [])
+      .filter(p => p.stablecoin && p.tvlUsd >= 1e6 && p.apy >= 4 && p.apy <= 40 && p.apyMean30d > 0)
+      .sort((a, b) => (b.apy || 0) - (a.apy || 0)).slice(0, 10)
+      .map(p => ({ project: p.project, chain: p.chain, symbol: p.symbol, apy: +(+p.apy).toFixed(2), apyMean30d: +(+p.apyMean30d).toFixed(2), tvlUsd: Math.round(p.tvlUsd) }));
+  } catch (e) { out.yieldsError = String(e?.message || e); }
+  try {
+    const r = await fetch(AIRDROPS_RSS, { headers: { accept: 'application/rss+xml,text/xml,*/*' }, signal: AbortSignal.timeout(15000) });
+    const txt = await r.text();
+    out.airdrops = [...txt.matchAll(/<item>([\s\S]*?)<\/item>/g)].slice(0, 15).map(m => {
+      const b = m[1];
+      const g = (re) => { const x = b.match(re); return x ? x[1].replace(/<!\[CDATA\[|\]\]>/g, '').trim() : ''; };
+      return { title: g(/<title>([\s\S]*?)<\/title>/), link: g(/<link>([\s\S]*?)<\/link>/), date: g(/<pubDate>([\s\S]*?)<\/pubDate>/) };
+    });
+  } catch (e) { out.airdropsError = String(e?.message || e); }
+  state.feeds = out;
+}
+
 async function scanOnce() {
   const candidates = [];
   let gtTrendingData = null;
@@ -183,6 +225,7 @@ async function scanOnce() {
     state.lastError = String(e?.message || e);
   }
   try { await marketOnce(gtTrendingData); } catch {}
+  feedOnce().catch(() => {});
 }
 
 async function prices(addrs) {
@@ -209,6 +252,7 @@ const server = http.createServer(async (req, res) => {
   if (u.pathname === '/health') return res.end(JSON.stringify({ ok: true, scans: state.scans, lastScanAt: state.lastScanAt }));
   if (u.pathname === '/latest') return res.end(JSON.stringify(state));
   if (u.pathname === '/market') return res.end(JSON.stringify(state.market));
+  if (u.pathname === '/feeds' || u.pathname === '/opps') return res.end(JSON.stringify(state.feeds));
   if (u.pathname === '/scan') { await scanOnce(); return res.end(JSON.stringify(state)); }
   if (u.pathname === '/prices') {
     const addrs = (u.searchParams.get('addrs') || '').split(',').map(s => s.trim()).filter(Boolean);
@@ -220,6 +264,7 @@ const server = http.createServer(async (req, res) => {
 server.listen(PORT, () => {
   console.log('profit-engine listening on', PORT);
   scanOnce().catch(() => {});
+  feedOnce().catch(() => {});
   const loop = async () => { try { await scanOnce(); } catch {} setTimeout(loop, SCAN_EVERY_MS); };
   setTimeout(loop, SCAN_EVERY_MS);
 });
