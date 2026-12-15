@@ -134,4 +134,16 @@ code{font-family:"SF Mono",Menlo,monospace;font-size:0.86em;color:var(--mint);ba
   <div class="foot"><span>github.com/nord686/profit-engine</span><span>09 / 09</span></div>
 </div>
 
+<script>
+(() => {
+  const s = new URLSearchParams(location.search).get('s');
+  const slides = [...document.querySelectorAll('.slide')];
+  if (s) {
+    const n = Math.max(1, Math.min(slides.length, +s || 1));
+    slides.forEach((el, i) => { el.style.display = i === n - 1 ? 'block' : 'none'; });
+    document.body.style.height = '800px';
+    document.documentElement.style.overflow = 'hidden';
+  }
+})();
+</script>
 </body></html>
