@@ -5,6 +5,7 @@
 **Race Update #1** (Superteam Vietnam — Build Station: Winter Challenge):
 🎥 https://x.com/itscamera686/status/2132843327829782690 (1:59, 1080p, English captions burned in)
 📝 Notes: [race-updates/01-race-update-1.md](race-updates/01-race-update-1.md)
+🗺️ Public Radar dashboard (static mirror, live-fetch fallback): https://raw.githack.com/nord686/profit-engine/main/docs/index.html
 
 ## Live now (snapshot 15 Dec 2026, 14:00 UTC)
 
@@ -18,7 +19,8 @@
 | Service | Endpoint |
 | --- | --- |
 | Render API (scanner + feeds) | https://profit-engine-d4ol.onrender.com/health · /latest · /prices · /feeds (=/opps) |
-| Cloudflare Worker (cron every 10 min, cache, paper book) | https://meme-scan.nord686.workers.dev/latest · /market · /paper · /trades · /opps |
+| Cloudflare Worker (cron every 10 min, cache, paper book) | https://meme-scan.nord686.workers.dev/latest · /market · /paper · /trades · /opps · /opps |
+| Web Radar (static mirror) | https://raw.githack.com/nord686/profit-engine/main/docs/index.html |
 
 ## How it works
 
