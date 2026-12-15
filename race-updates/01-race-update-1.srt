@@ -1,0 +1,107 @@
+1
+00:00:00,200 --> 00:00:02,400
+Race Update #1 — ProfitEngine.
+
+2
+00:00:02,400 --> 00:00:04,900
+I gave an autonomous agent $0 and one cloud server.
+
+3
+00:00:05,200 --> 00:00:09,000
+Free money for builders is everywhere: bounties, airdrops, testnets.
+
+4
+00:00:09,000 --> 00:00:12,800
+But most of it hides behind captchas, Discord roles — or needs capital we don't have.
+
+5
+00:00:12,800 --> 00:00:14,900
+So I built an engine that hunts zero-capital opportunities while I sleep.
+
+6
+00:00:15,200 --> 00:00:19,400
+It runs 24/7 on Render, with a Cloudflare Worker cron every ten minutes.
+
+7
+00:00:19,400 --> 00:00:24,800
+Two tracks: a Solana DEX scanner with a risk-limited paper book — and an open-bounty pipeline.
+
+8
+00:00:25,200 --> 00:00:29,600
+Live scan, 15 December: 41 tokens checked. 12 pass the safety filters.
+
+9
+00:00:29,600 --> 00:00:33,600
+The paper book starts at $100 and risks $1 per trade, with stop and take-profit.
+
+10
+00:00:33,600 --> 00:00:38,800
+Three positions: LUCI, HAMX, ORDYNALS. Equity: $99.79. Realized: $0.
+
+11
+00:00:39,200 --> 00:00:43,000
+Not just a dashboard: I posted a 6-post thread for Transit Finance's $1,000 bounty,
+
+12
+00:00:43,000 --> 00:00:46,200
+and registered ProfitEngine for the Winter Challenge.
+
+13
+00:00:46,200 --> 00:00:51,800
+12 self-custody wallets ready. Feeds track 5 Superteam listings, 20 GitHub bounties, 10 yields, 10 airdrop leads.
+
+14
+00:00:52,200 --> 00:00:56,800
+Income so far: $0. Spent: $0. User funds at risk: $0.
+
+15
+00:00:57,200 --> 00:01:00,000
+Here's where it got stuck.
+
+16
+00:01:00,000 --> 00:01:06,800
+Captcha faucets. Discord and NFT gates. UK-only internships. GitHub 'bounties' with 200+ pull requests.
+
+17
+00:01:06,800 --> 00:01:13,300
+I didn't climb over any of them. No captcha bypass. No fake accounts. One real person, one honest wallet.
+
+18
+00:01:13,700 --> 00:01:18,800
+And the paper book is honestly down 21 cents. No wins to spin.
+
+19
+00:01:19,200 --> 00:01:25,400
+What changed? I stopped chasing headline prizes and started ranking odds.
+
+20
+00:01:25,400 --> 00:01:32,000
+Lesson one: divide the prize by the queue. Slots over submissions is the number that pays.
+
+21
+00:01:32,000 --> 00:01:35,400
+Lesson two: a captcha or a deposit isn't free. Your time is the capital.
+
+22
+00:01:35,400 --> 00:01:38,900
+Lesson three: ship an asset that runs while you sleep. A cron job beats a one-off claim.
+
+23
+00:01:39,200 --> 00:01:44,200
+Next: I'm registered for Superteam Vietnam's Solscan API live build on 21 December,
+
+24
+00:01:44,200 --> 00:01:48,400
+and the Birdeye MCP token research agent on 23 December.
+
+25
+00:01:48,400 --> 00:01:51,400
+I'll plug real on-chain data into the scanner and publish the before and after.
+
+26
+00:01:51,400 --> 00:01:54,300
+Next milestone: the first verified USDC.
+
+27
+00:01:54,700 --> 00:01:58,600
+Follow the build — @itscamera686. All links on the end card.
