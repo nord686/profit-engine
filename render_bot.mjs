@@ -259,20 +259,52 @@ async function scanOnce() {
   feedOnce().catch(() => {});
 }
 
+const USD_STABLES = new Set(['USDC', 'USDT', 'USD', 'USDS', 'USD1', 'FDUSD', 'DAI', 'PYUSD', 'TUSD']);
+const SOL_QUOTES = new Set(['SOL', 'WSOL']);
+const SOL_MINT_ADDR = 'So11111111111111111111111111111111111111112';
+function quoteRank(x) {
+  const sym = String(x.quoteToken?.symbol || '').toUpperCase();
+  const qa = x.quoteToken?.address;
+  if (USD_STABLES.has(sym)) return 3;
+  if (SOL_QUOTES.has(sym) || qa === SOL_MINT_ADDR) return 2;
+  return 1;
+}
+function median(nums) {
+  const a = [...nums].sort((x, y) => x - y);
+  if (!a.length) return 0;
+  const m = Math.floor(a.length / 2);
+  return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;
+}
 async function prices(addrs) {
   const out = {};
   if (!addrs.length) return out;
   try {
     const j = await jget(DEX_TOKENS + addrs.slice(0, 30).join(','));
-    const best = {};
+    const byBase = {};
     for (const x of (j.pairs || [])) {
       if (x.chainId !== 'solana') continue;
       const a = x.baseToken?.address;
       if (!a) continue;
-      const l = +x.liquidity?.usd || 0;
-      if (!best[a] || l > best[a].liq) best[a] = { price: +x.priceUsd || 0, liq: Math.round(l), vol: Math.round(+x.volume?.h24 || 0) };
+      const price = +x.priceUsd || 0, l = +x.liquidity?.usd || 0;
+      if (!(price > 0) || !(l > 0)) continue;
+      (byBase[a] = byBase[a] || []).push({ price, liq: l, vol: +x.volume?.h24 || 0, qr: quoteRank(x) });
     }
-    for (const a of addrs) out[a] = best[a] || null;
+    for (const a of addrs) {
+      const cands = byBase[a];
+      if (!cands || !cands.length) { out[a] = null; continue; }
+      // Prefer USD-stable-quote pairs (SOL-quote next); prevents a thin exotic-quote pool
+      // (e.g. TWO/MM with $23M headline liq and bogus priceUsd) from winning by liquidity.
+      const maxQr = Math.max(...cands.map(c => c.qr));
+      const pool = cands.filter(c => c.qr === maxQr);
+      const med = median(pool.map(c => c.price));
+      pool.sort((x, y) => y.liq - x.liq);
+      let pick = pool[0];
+      if (pool.length >= 2 && med > 0 && (pick.price > med * 3 || pick.price < med / 3)) {
+        const sane = pool.filter(c => c.price <= med * 3 && c.price >= med / 3);
+        if (sane.length) pick = sane[0];
+      }
+      out[a] = { price: pick.price, liq: Math.round(pick.liq), vol: Math.round(pick.vol) };
+    }
   } catch (e) { out._error = String(e?.message || e); }
   return out;
 }
