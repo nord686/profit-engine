@@ -499,6 +499,12 @@ async function buildPlan(u) {
   const coin = coinRes.data;
   const md = coin?.market_data || {};
   const id = coin?.id || cgIdParam;
+  if (!coin || !coin.id) {
+    return { ok: false, code: 'not_indexed', message: 'CoinGecko returned no token record for this address — it is not indexed yet. The Risk Desk refuses to size a position without CoinGecko market data.', onchain: onchain && !onchain.error ? onchain : null };
+  }
+  if (!md.current_price || !(md.current_price.usd > 0)) {
+    return { ok: false, code: 'no_market_data', message: 'CoinGecko has no market price for this token yet. No plan without a price.', onchain: onchain && !onchain.error ? onchain : null };
+  }
   const historyPromise = id ? cgGet(`/coins/${encodeURIComponent(id)}/market_chart?vs_currency=usd&days=7`, { ttl: 300000 }).catch(e => ({ error: e })) : Promise.resolve({ error: new Error('no id') });
   const trendPromise = cgGet('/search/trending', { ttl: 300000 }).catch(() => null);
   const [histRes, trendRes] = await Promise.all([historyPromise, trendPromise]);
