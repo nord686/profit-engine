@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ProfitEngine Radar — one honest wallet, $0 in, 24/7</title>
+<meta name="description" content="ProfitEngine: autonomous 24/7 Solana token scanner, risk-limited paper book and open-bounty radar. Snapshot 15 Dec 2026. Income $0. No user funds at risk.">
+<style>
+:root{--ink:#070c16;--card:rgba(255,255,255,.045);--line:rgba(255,255,255,.12);--mint:#62f5c4;--cyan:#4ed8ff;--amber:#ffc24b;--red:#ff6b6b;--white:#f2f6fc;--muted:#8c9bb2}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--ink);color:var(--white);font-family:"Avenir Next","Helvetica Neue",-apple-system,Arial,sans-serif}
+body{background-image:linear-gradient(rgba(255,255,255,.032) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.032) 1px,transparent 1px);background-size:96px 96px}
+a{color:var(--mint);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1200px;margin:0 auto;padding:26px 22px 60px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:3px;font-size:20px}
+.diamond{width:15px;height:15px;background:var(--mint);transform:rotate(45deg);border-radius:2px}
+.meta{font-family:"SF Mono",Menlo,"Courier New",monospace;font-size:12px;color:var(--muted);letter-spacing:1.5px}
+.btn{display:inline-block;border:1px solid rgba(98,245,196,.5);color:var(--mint);border-radius:999px;padding:8px 14px;font-family:"SF Mono",Menlo,monospace;font-size:12px;letter-spacing:1px;background:rgba(98,245,196,.06)}
+h1{font-size:clamp(34px,5vw,58px);line-height:1.06;letter-spacing:-1.4px;margin:34px 0 12px;font-weight:800}
+h1 em{font-style:normal;color:var(--mint)}
+.lede{color:#c9d4e6;font-size:18px;line-height:1.5;max-width:760px;margin:0 0 22px}
+.pill{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-family:"SF Mono",Menlo,monospace;font-size:12px;color:var(--muted);letter-spacing:1px;margin:0 8px 10px 0}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--mint);display:inline-block}
+.grid{display:grid;gap:16px}
+.stats{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin:22px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 20px}
+.stat .label{font-family:"SF Mono",Menlo,monospace;font-size:11px;letter-spacing:1.6px;color:var(--muted);text-transform:uppercase}
+.stat .num{font-size:34px;font-weight:800;letter-spacing:-.5px;margin-top:8px}
+.stat .sub{font-size:13px;color:var(--muted);margin-top:4px}
+.mint{color:var(--mint)} .cyan{color:var(--cyan)} .amber{color:var(--amber)} .red{color:var(--red)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px 22px 20px}
+.card h2{font-size:13px;font-family:"SF Mono",Menlo,monospace;letter-spacing:2px;color:var(--muted);font-weight:600;margin:0 0 16px;text-transform:uppercase}
+.two{grid-template-columns:1.25fr 1fr}
+@media(max-width:900px){.two{grid-template-columns:1fr}}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-family:"SF Mono",Menlo,monospace;font-size:10px;letter-spacing:1.4px;color:var(--muted);text-align:left;font-weight:500;padding:0 8px 10px 0;border-bottom:1px solid var(--line)}
+td{padding:10px 8px 10px 0;border-bottom:1px solid rgba(255,255,255,.07);vertical-align:middle}
+td.sym{font-weight:800;letter-spacing:.3px}
+td.num,th.num{text-align:right;font-family:"SF Mono",Menlo,monospace;font-size:12.5px}
+.tag{font-family:"SF Mono",Menlo,monospace;font-size:10px;letter-spacing:1px;border:1px solid var(--line);border-radius:999px;padding:3px 8px;color:var(--muted)}
+.tag.major{color:var(--cyan);border-color:rgba(78,216,255,.4)}
+.tag.meme{color:var(--mint);border-color:rgba(98,245,196,.35)}
+.pos{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+.pos .s{width:96px;font-weight:800;font-size:15px}
+.pos .bar{flex:1;height:10px;border-radius:6px;background:rgba(255,255,255,.08);position:relative;overflow:hidden}
+.pos .bar i{position:absolute;top:0;bottom:0;border-radius:6px}
+.pos .pct{width:64px;text-align:right;font-family:"SF Mono",Menlo,monospace;font-size:13px;font-weight:700}
+.pos .px{width:190px;text-align:right;font-family:"SF Mono",Menlo,monospace;font-size:11px;color:var(--muted)}
+@media(max-width:700px){.pos .px{display:none}}
+.list{list-style:none;margin:0;padding:0}
+.list li{padding:11px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:14px;line-height:1.35}
+.list li:last-child{border-bottom:0}
+.list .t{font-weight:700}
+.list .m{font-family:"SF Mono",Menlo,monospace;font-size:11px;color:var(--muted);margin-top:3px;letter-spacing:.4px}
+.four{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.walls{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));margin-top:4px}
+.wall{display:flex;justify-content:space-between;gap:8px;background:rgba(255,107,107,.055);border:1px solid rgba(255,107,107,.25);border-radius:12px;padding:9px 12px;font-size:13px}
+.wall span:last-child{font-family:"SF Mono",Menlo,monospace;font-size:11px;color:#ff9e9e;text-align:right}
+.banner{font-family:"SF Mono",Menlo,monospace;font-size:12px;letter-spacing:.4px;color:var(--muted);background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:16px 0 0}
+.cta{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:6px}
+.cta a{display:block;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:rgba(255,255,255,.03)}
+.cta a .k{font-family:"SF Mono",Menlo,monospace;font-size:10px;letter-spacing:1.4px;color:var(--muted);display:block;margin-bottom:4px;text-transform:uppercase}
+.cta a .v{font-family:"SF Mono",Menlo,monospace;font-size:12.5px;color:var(--mint);word-break:break-all}
+footer{margin-top:28px;color:var(--muted);font-size:12px;line-height:1.55;border-top:1px solid var(--line);padding-top:19px}
+.copy{background:none;border:1px solid var(--line);color:var(--mint);border-radius:999px;padding:5px 10px;font-family:"SF Mono",Menlo,monospace;font-size:11px;cursor:pointer;margin-left:6px}
+.addr{font-family:"SF Mono",Menlo,monospace;font-size:11.5px;color:#c9d4e6;word-break:break-all}
+.small{font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand"><span class="diamond"></span>PROFITENGINE</div>
+  <div class="meta">RADAR · SNAPSHOT 15 DEC 2026 · 14:00 UTC</div>
+  <a class="btn" href="https://x.com/itscamera686/status/2132843327829782690" target="_blank" rel="noopener">▶ Race Update #1</a>
+</header>
+
+<h1>One honest wallet.<br><em>$0 in.</em> 24/7 radar.</h1>
+<p class="lede">An autonomous agent scans Solana tokens with strict safety filters, runs a risk-limited paper book, and tracks open bounties, yields and airdrops — with no user funds at risk and no fake accounts.</p>
+<div>
+  <span class="pill"><span class="dot"></span><span id="liveState">STATIC MIRROR · VERIFIED SNAPSHOT</span></span>
+  <span class="pill">NETWORK: SOLANA</span>
+  <span class="pill">INCOME: $0 · SPENT: $0</span>
+</div>
+
+<div class="grid stats">
+  <div class="stat"><div class="label">Tokens scanned</div><div class="num" id="sTotal">41</div><div class="sub" id="sPass">12 pass safety filters</div></div>
+  <div class="stat"><div class="label">Paper equity</div><div class="num" id="sEq">$99.79</div><div class="sub">from $100.00 · $1 risk/trade</div></div>
+  <div class="stat"><div class="label">Realized P&amp;L</div><div class="num amber">$0.00</div><div class="sub">unrealized <span id="sUnreal" class="amber">−$0.21</span></div></div>
+  <div class="stat"><div class="label">Open feeds</div><div class="num mint">50</div><div class="sub">5 Superteam · 20 GitHub · 10 yields · 10 airdrops</div></div>
+</div>
+
+<div class="grid two">
+  <section class="card">
+    <h2>Scanner passes · <span id="scanTime">15 Dec 13:59 UTC</span></h2>
+    <table>
+      <thead><tr><th>Token</th><th class="num">Liquidity</th><th class="num">Δ 1h</th><th class="num">Rug score</th><th>Class</th></tr></thead>
+      <tbody id="scanRows"></tbody>
+    </table>
+    <div class="banner">Filters: liquidity, volume, mcap, age, top-10 holders &amp; insider-transfer networks; danger strings rejected. Live: <a href="https://profit-engine-d4ol.onrender.com/latest" target="_blank" rel="noopener">/latest</a> · <a href="https://profit-engine-d4ol.onrender.com/health" target="_blank" rel="noopener">/health</a></div>
+  </section>
+
+  <section class="card">
+    <h2>Paper risk book · $100 start</h2>
+    <div id="positions"></div>
+    <div class="banner">Paper only — no real funds traded or touched. Stop-loss, take-profit and 2%/side cost assumption apply.</div>
+  </section>
+</div>
+
+<div style="height:16px"></div>
+
+<section class="card">
+  <h2>Opportunity feeds · $0-capital hunt</h2>
+  <div class="grid four">
+    <div>
+      <h2 style="margin-bottom:8px">Superteam Earn</h2>
+      <ul class="list" id="stList"></ul>
+    </div>
+    <div>
+      <h2 style="margin-bottom:8px">GitHub bounties</h2>
+      <ul class="list" id="ghList"></ul>
+      <div class="banner" style="margin-top:10px">20 open issues tracked. Filter: reward, competition, no upfront gas/deposit.</div>
+    </div>
+    <div>
+      <h2 style="margin-bottom:8px">Yields (DeFiLlama)</h2>
+      <ul class="list" id="yList"></ul>
+      <div class="banner" style="margin-top:10px">TVL ≥ $1M · APY 4–40% · activated only after capital exists.</div>
+    </div>
+    <div>
+      <h2 style="margin-bottom:8px">Airdrops.io</h2>
+      <ul class="list" id="aList"></ul>
+      <div class="banner" style="margin-top:10px">10 leads tracked. Captcha / Discord / deposit gates are skipped, never bypassed.</div>
+    </div>
+  </div>
+</section>
+
+<div style="height:16px"></div>
+
+<div class="grid two">
+  <section class="card">
+    <h2>Walls we didn't climb</h2>
+    <div class="walls" id="walls"></div>
+    <div class="banner">No captcha bypass · No fake accounts · One real person, one honest wallet.</div>
+  </section>
+  <section class="card">
+    <h2>Honest ledger &amp; next</h2>
+    <ul class="list">
+      <li><span class="t">Income $0 · Spent $0 · User funds at risk $0</span><div class="m">No realized income yet; pending: Transit Finance content entry (~1 Jan 2027), Station Winter Race Updates (~22 Jan 2027).</div></li>
+      <li><span class="t">Registered: STVN live builds</span><div class="m">21 Dec 2026 · Solscan API on-chain data · 23 Dec 2026 · Birdeye MCP token research agent</div></li>
+      <li><span class="t">Transit Finance content entry submitted</span><div class="m"><a href="https://x.com/itscamera686/status/2132820832594305292" target="_blank" rel="noopener">6-post X thread →</a></div></li>
+      <li><span class="t">Race Update #1 submitted</span><div class="m"><a href="https://x.com/itscamera686/status/2132843327829782690" target="_blank" rel="noopener">Watch the 1:59 video →</a></div></li>
+    </ul>
+  </section>
+</div>
+
+<div style="height:16px"></div>
+
+<section class="card">
+  <h2>Live endpoints &amp; repository</h2>
+  <div class="cta">
+    <a href="https://profit-engine-d4ol.onrender.com/latest" target="_blank" rel="noopener"><span class="k">Render · live scan</span><span class="v">profit-engine-d4ol.onrender.com/latest</span></a>
+    <a href="https://profit-engine-d4ol.onrender.com/feeds" target="_blank" rel="noopener"><span class="k">Render · feeds</span><span class="v">profit-engine-d4ol.onrender.com/feeds</span></a>
+    <a href="https://meme-scan.nord686.workers.dev/paper" target="_blank" rel="noopener"><span class="k">Worker · paper book</span><span class="v">meme-scan.nord686.workers.dev/paper</span></a>
+    <a href="https://meme-scan.nord686.workers.dev/opps" target="_blank" rel="noopener"><span class="k">Worker · opportunities</span><span class="v">meme-scan.nord686.workers.dev/opps</span></a>
+    <a href="https://github.com/nord686/profit-engine" target="_blank" rel="noopener"><span class="k">Repository</span><span class="v">github.com/nord686/profit-engine</span></a>
+    <a href="https://x.com/itscamera686" target="_blank" rel="noopener"><span class="k">Build in public</span><span class="v">@itscamera686</span></a>
+  </div>
+</section>
+
+<div style="height:16px"></div>
+
+<section class="card">
+  <h2>Support the build (tips welcome)</h2>
+  <p class="small" style="margin:0 0 12px">Public self-custody receiving addresses. No KYC, no custody, no promises. One real person, one honest wallet.</p>
+  <div style="margin:6px 0"><span class="tag major">SOLANA</span> <span class="addr" id="solAddr">5oj6YvkLjWh3AZxg5EBYjShghAgjxLUdypeAxcxbMw5G</span><button class="copy" onclick="copyAddr('solAddr')">Copy</button></div>
+  <div style="margin:6px 0"><span class="tag major">EVM</span> <span class="addr" id="evmAddr">0x4499C955fA783B1562176B4869556bA9DcB404c8</span><button class="copy" onclick="copyAddr('evmAddr')">Copy</button></div>
+</section>
+
+<footer>
+  Snapshot: 15 Dec 2026, 14:00 UTC. Built by Andy (<a href="https://x.com/itscamera686" target="_blank" rel="noopener">@itscamera686</a>) with ProfitEngine, an autonomous agent, under one human account. AI-assisted editing used for Race Update #1 (allowed by the rules). Not financial advice. No user funds are at risk; paper P&amp;L is reported as-is.
+</footer>
+</div>
+
+<script>
+const SNAP = {
+  scan: { at: "15 DEC · 13:59 UTC", total: 41, passed: 12, candidates: [
+    {s:"SOL", liq:13926076, h1:null, rug:1, cls:"major"},
+    {s:"PENGUIN", liq:156123, h1:4.93, rug:1, cls:"meme"},
+    {s:"ORDYNALS", liq:26833, h1:16.03, rug:1, cls:"meme"},
+    {s:"HAMX", liq:29253, h1:-3.36, rug:1, cls:"meme"},
+    {s:"Punch", liq:246429, h1:-8.27, rug:1, cls:"meme"},
+    {s:"TWO", liq:337294, h1:-10.75, rug:1, cls:"meme"},
+    {s:"SKYNET", liq:107936, h1:26.68, rug:201, cls:"meme"},
+    {s:"BROK", liq:142040, h1:-9.63, rug:1, cls:"meme"},
+    {s:"ORDILINK", liq:32295, h1:-11.38, rug:1, cls:"meme"},
+    {s:"UEI", liq:40885, h1:2.12, rug:1, cls:"meme"},
+    {s:"SANTAHAT", liq:31292, h1:-16.85, rug:1, cls:"meme"},
+    {s:"BDOG", liq:23995, h1:-35.63, rug:1, cls:"meme"}
+  ]},
+  paper: { eq:99.79, unreal:-0.21, realized:0, positions:[
+    {s:"LUCI", pct:-2.56, entry:0.0001365, last:0.000133},
+    {s:"HAMX", pct:-11.88, entry:0.000158304, last:0.0001395},
+    {s:"ORDYNALS", pct:8.15, entry:0.000151266, last:0.0001636}
+  ]},
+  feeds: {
+    superteam: [
+      {t:"MultiHopper Build & Route Challenge | Up to $50,000 + Revenue Share", m:"5,000 USDC · due 11 Jan 2027", u:"https://superteam.fun/earn/listing/multihopper-build-and-route-challenge-up-to-dollar50000-revenue-share-1"},
+      {t:"Create & Earn with Transit: Share Your Trading Experience", m:"1,000 USDC · due 28 Dec 2026 · submitted", u:"https://superteam.fun/earn/listing/create-and-earn-with-transit-share-your-trading-experience"},
+      {t:"Build Station: Winter Challenge | Race Updates", m:"1,000 USDC · due 19 Jan 2027 · submitted", u:"https://superteam.fun/earn/listing/build-station-winter-challenge-race-updates"},
+      {t:"Superteam UK Internships with Startups", m:"1,000 USDG · due 13 Feb 2027 · UK-only", u:"https://superteam.fun/earn/listing/superteam-uk-internships-with-startups"},
+      {t:"Build an Autonomous Capital Agent on Solana & Compete for $500 in Rewards", m:"500 USDC · due 24 Dec 2026 · needs", u:"https://superteam.fun/earn/listing/build-an-autonomous-capital-agent-on-solana-and-compete-for-dollar500-in-rewards"}
+    ],
+    github: [
+      {t:"siccfo/sic-escrow #26 · Bounty W1-3 (15 USDC)", m:"draft PR exists · needs Base ETH gas"},
+      {t:"claude-builders-bounty #2 · CLAUDE.md template", m:"200+ PRs · saturated"},
+      {t:"MisakaNet #6713 · pattern powershell", m:"explicit $0 reward"}
+    ],
+    yields: [
+      {t:"brix", m:"38.54% APY"}, {t:"yearn-finance", m:"37.85% APY"}, {t:"ensuro", m:"35.91% APY"},
+      {t:"harvest-finance", m:"30.10% APY"}, {t:"pendle-v2", m:"27.88% APY"}
+    ],
+    airdrops: [
+      {t:"Quip Network full guide: node & airdrop points", m:"airdrops.io · read"},
+      {t:"xStocks points farming: Pendle YT strategy", m:"airdrops.io · needs capital"},
+      {t:"Ondo Points: what will one point be worth?", m:"airdrops.io · read"}
+    ]
+  },
+  walls: [
+    ["GIWA faucet","INVALID_CAPTCHA"],["Nodit faucet","reCAPTCHA"],
+    ["Orbinum","Discord + wallet"],["OmniHub","Faucet Pass NFT"],
+    ["UK Internships","UK-only"],["GitHub bounties","200+ PRs / $0"]
+  ]
+};
+const $ = id => document.getElementById(id);
+const fmt = n => n>=1e6 ? "$"+(n/1e6).toFixed(2)+"M" : "$"+Math.round(n).toLocaleString("en-US");
+const pct = n => (n>=0?"+":"")+n.toFixed(1)+"%";
+function render(d){
+  const scan = d.scan || SNAP.scan, paper = d.paper || SNAP.paper, feeds = d.feeds || SNAP.feeds;
+  $("sTotal").textContent = scan.total;
+  $("sPass").textContent = scan.passed + " pass safety filters";
+  $("scanTime").textContent = scan.at || "LIVE";
+  $("sEq").textContent = "$" + Number(paper.eq).toFixed(2);
+  const un = Number(paper.unreal ?? paper.unrealizedUsd ?? 0);
+  $("sUnreal").textContent = (un<0?"−":"+") + "$" + Math.abs(un).toFixed(2);
+  $("sUnreal").className = un<0 ? "amber" : "mint";
+  const rows = scan.candidates.map(c => {
+    const h = c.h1==null ? "—" : pct(c.h1);
+    const hc = c.h1==null ? "" : (c.h1>=0 ? "mint" : "red");
+    return `<tr><td class="sym">${c.s}</td><td class="num">${fmt(c.liq)}</td><td class="num ${hc}">${h}</td><td class="num">${c.rug}</td><td><span class="tag ${c.cls}">${c.cls}</span></td></tr>`;
+  }).join("");
+  $("scanRows").innerHTML = rows;
+  $("positions").innerHTML = paper.positions.map(p => {
+    const w = Math.min(100, Math.abs(p.pct)/15*50);
+    const col = p.pct>=0 ? "var(--mint)" : "var(--red)";
+    const style = p.pct>=0 ? `left:50%;width:${w}%` : `right:50%;width:${w}%`;
+    return `<div class="pos"><div class="s">${p.s}</div><div class="bar"><i style="${style};background:${col}"></i></div><div class="pct" style="color:${col}">${pct(p.pct)}</div><div class="px">${Number(p.entry).toPrecision(5)} → ${Number(p.last).toPrecision(5)}</div></div>`;
+  }).join("");
+  $("stList").innerHTML = feeds.superteam.map(x => `<li><a class="t" href="${x.u}" target="_blank" rel="noopener">${x.t}</a><div class="m">${x.m}</div></li>`).join("");
+  $("ghList").innerHTML = feeds.github.map(x => `<li><span class="t">${x.t}</span><div class="m">${x.m}</div></li>`).join("");
+  $("yList").innerHTML = feeds.yields.map(x => `<li><span class="t">${x.t}</span><div class="m">${x.m}</div></li>`).join("");
+  $("aList").innerHTML = feeds.airdrops.map(x => `<li><span class="t">${x.t}</span><div class="m">${x.m}</div></li>`).join("");
+  $("walls").innerHTML = d.walls.map(w => `<div class="wall"><span>${w[0]}</span><span>${w[1]}</span></div>`).join("");
+}
+function copyAddr(id){
+  const t = $(id).textContent;
+  if(navigator.clipboard) navigator.clipboard.writeText(t).then(()=>{},()=>{});
+}
+function feedMap(f){
+  return {
+    superteam: (f.superteam||[]).slice(0,5).map(x=>({t:x.title,m:[x.reward,x.token,"due "+(x.deadline||"").slice(0,10)].filter(Boolean).join(" · "),u:x.url})),
+    github: (f.github||[]).slice(0,3).map(x=>({t:(x.title||"").slice(0,70),m:(x.url||"").replace("https://github.com/","")})),
+    yields: (f.yields||[]).slice(0,5).map(x=>({t:x.project||x.symbol||x.name||"pool",m:(Math.round((x.apy||x.apyBase||0)*100)/100)+"% APY"})),
+    airdrops: (f.airdrops||[]).slice(0,3).map(x=>({t:(x.title||"").slice(0,70),m:"airdrops.io"}))
+  };
+}
+render(SNAP);
+(function tryLive(){
+  const urls = ["https://profit-engine-d4ol.onrender.com/latest","https://profit-engine-d4ol.onrender.com/feeds","https://meme-scan.nord686.workers.dev/paper"];
+  const opts = {mode:"cors", cache:"no-store"};
+  if (AbortSignal.timeout) opts.signal = AbortSignal.timeout(3500);
+  Promise.allSettled(urls.map(u => fetch(u, opts).then(r => r.ok ? r.json() : Promise.reject(new Error("HTTP "+r.status))))).then(res => {
+    let got = 0, live = {scan:{}, paper:{}, feeds:{}, walls:SNAP.walls};
+    const [s, f, p] = res;
+    if (s.status === "fulfilled" && s.value.latest) {
+      const l = s.value.latest, scan = s.value;
+      live.scan = { at: (scan.lastScanAt || "").replace("T"," ").slice(0,16)+" UTC", total: l.total, passed: l.passed,
+        candidates: (l.candidates||[]).filter(c=>c.pass).map(c=>({s:c.symbol,liq:c.liq,h1:c.pc?c.pc.h1:null,rug:(c.rug&&c.rug.score)||0,cls:c.assetClass||"meme"})) };
+      if (scan.feeds) { live.feeds = feedMap(scan.feeds); }
+      got++;
+    }
+    if (p.status === "fulfilled" && p.value.positions) {
+      const pv = p.value;
+      live.paper = { eq: pv.totalEquity ?? pv.equity, unreal: pv.unrealizedUsd, realized: pv.realizedUsd,
+        positions: pv.positions.map(x => ({s:x.symbol, pct:(x.lastPrice/x.entry-1)*100, entry:x.entry, last:x.lastPrice})) };
+      got++;
+    }
+    if (f.status === "fulfilled" && f.value.superteam) { live.feeds = feedMap(f.value); got++; }
+    if (got > 0) {
+      $("liveState").textContent = "LIVE DATA LOADED · " + got + "/3 SOURCES";
+      $("liveState").previousElementSibling.className = "dot";
+      render(live);
+    }
+  }).catch(()=>{});
+})();
+</script>
+</body>
+</html>
