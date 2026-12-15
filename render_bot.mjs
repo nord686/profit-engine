@@ -1,5 +1,5 @@
 // ProfitEngine — 24/7 off-device core (Render Web Service, free plan)
-// Node 18+ (global fetch). No dependencies. No secrets stored here.
+// Multi-source radar: DexScreener profiles + GeckoTerminal trending Solana pools + CoinPaprika market movers.
 import http from 'node:http';
 
 const PORT = process.env.PORT || 3000;
@@ -8,22 +8,18 @@ const SCAN_EVERY_MS = 10 * 60 * 1000;
 const DEX_PROFILES = 'https://api.dexscreener.com/token-profiles/latest/v1';
 const DEX_TOKENS = 'https://api.dexscreener.com/latest/dex/tokens/';
 const RUG = 'https://api.rugcheck.xyz/v1/tokens/';
+const GT = 'https://api.geckoterminal.com/api/v2/networks/solana/';
+const CP = 'https://api.coinpaprika.com/v1/tickers?limit=250';
 
 const CFG = {
-  minLiq: 10000,
-  minVol: 25000,
-  minMcap: 50000,
-  maxMcap: 5000000,
-  maxTop10: 50,
-  minAgeMin: 15,
+  minLiq: 10000, minVol: 25000, minMcap: 50000, maxMcap: 5000000, maxTop10: 50, minAgeMin: 15,
 };
 
 const state = {
   startedAt: new Date().toISOString(),
-  scans: 0,
-  lastScanAt: null,
-  lastError: null,
+  scans: 0, lastScanAt: null, lastError: null,
   latest: { total: 0, passed: 0, candidates: [] },
+  market: { at: null, gtTrending: [], movers1h: [], movers24h: [], majors: [] },
 };
 
 const DANGER = /unlocked|not locked|not burned|mint authority|freeze authority|low liquidity|copycat|honeypot|transfer fee|blacklist/i;
@@ -34,55 +30,101 @@ async function jget(url, ms = 12000) {
   return r.json();
 }
 
+async function analyzeToken(address, hint = {}) {
+  try {
+    const d = await jget(DEX_TOKENS + address);
+    const pairs = (d.pairs || []).filter(x => x.chainId === 'solana');
+    if (!pairs.length) return null;
+    pairs.sort((a, b) => (b.liquidity?.usd || 0) - (a.liquidity?.usd || 0));
+    const top = pairs[0];
+    const liq = +top.liquidity?.usd || 0;
+    const vol = +top.volume?.h24 || 0;
+    const mcap = +top.marketCap || +top.fdv || 0;
+    const price = +top.priceUsd || 0;
+    const created = +top.pairCreatedAt || 0;
+    const ageMin = created ? Math.round((Date.now() - created) / 60000) : -1;
+    let rug = { score: null, top10: null, risks: '' };
+    try {
+      const rj = await jget(RUG + address + '/report', 10000);
+      const top10 = (rj.topHolders || []).slice(0, 10).reduce((a, x) => a + (x.pct || 0), 0);
+      rug = { score: rj.score, top10: +top10.toFixed(1), risks: (rj.risks || []).map(x => x.name).join(', ') };
+    } catch {}
+    const danger = DANGER.test(rug.risks || '');
+    const pass = liq >= CFG.minLiq && vol >= CFG.minVol && mcap >= CFG.minMcap && mcap <= CFG.maxMcap &&
+      ageMin >= CFG.minAgeMin && rug.top10 !== null && rug.top10 <= CFG.maxTop10 && !danger;
+    return {
+      symbol: top.baseToken?.symbol || '?', name: top.baseToken?.name || '',
+      address, price, liq: Math.round(liq), vol: Math.round(vol), mcap: Math.round(mcap),
+      ageMin, rug, pass, source: hint.source || 'dexscreener_profiles',
+    };
+  } catch { return null; }
+}
+
+async function marketOnce() {
+  const out = { at: new Date().toISOString(), gtTrending: [], movers1h: [], movers24h: [], majors: [] };
+  try {
+    const gt = await jget(GT + 'trending_pools?page=1', 15000);
+    out.gtTrending = (gt.data || []).slice(0, 15).map(pool => {
+      const a = pool.attributes || {};
+      return {
+        name: a.name, pool: a.address,
+        baseAddr: (pool.relationships?.base_token?.data?.id || '').replace(/^solana_/, ''),
+        price: +a.base_token_price_usd || null,
+        liq: Math.round(+a.reserve_in_usd || 0), fdv: Math.round(+a.fdv_usd || 0),
+        ch: { m5: +a.price_change_percentage?.m5 || 0, m15: +a.price_change_percentage?.m15 || 0, h1: +a.price_change_percentage?.h1 || 0, h6: +a.price_change_percentage?.h6 || 0, h24: +a.price_change_percentage?.h24 || 0 },
+        vol: { h1: Math.round(+a.volume_usd?.h1 || 0), h24: Math.round(+a.volume_usd?.h24 || 0) },
+      };
+    });
+  } catch (e) { out.gtError = String(e?.message || e); }
+  try {
+    const cp = await jget(CP, 20000);
+    const rows = (Array.isArray(cp) ? cp : []).map(x => {
+      const q = x?.quotes?.USD || {};
+      return { symbol: x.symbol, name: x.name, rank: x.rank, price: q.price, vol24: q.volume_24h, ch1h: q.percent_change_1h, ch6h: q.percent_change_6h, ch24: q.percent_change_24h };
+    }).filter(x => x.price && x.vol24 > 1e6 && !/^(USD|USDT|USDC|DAI|BUSD|FDUSD|TUSD|USDE|USDS)/i.test(x.symbol));
+    out.majors = rows.filter(x => ['BTC', 'ETH', 'SOL', 'BNB', 'XRP', 'DOGE'].includes(x.symbol)).map(x => ({ symbol: x.symbol, price: +(+x.price).toFixed(6), ch1h: x.ch1h, ch6h: x.ch6h, ch24: x.ch24 }));
+    const slim = (x) => ({ symbol: x.symbol, price: +(+x.price).toFixed(6), ch1h: +(x.ch1h || 0).toFixed(1), ch6h: +(x.ch6h || 0).toFixed(1), ch24: +(x.ch24 || 0).toFixed(1), vol24: Math.round(x.vol24) });
+    out.movers1h = [...rows].sort((a, b) => (b.ch1h || 0) - (a.ch1h || 0)).slice(0, 10).map(slim);
+    out.movers24h = [...rows].sort((a, b) => (b.ch24 || 0) - (a.ch24 || 0)).slice(0, 10).map(slim);
+  } catch (e) { out.cpError = String(e?.message || e); }
+  state.market = out;
+}
+
 async function scanOnce() {
   const candidates = [];
   try {
+    const seen = new Set();
     const profiles = ((await jget(DEX_PROFILES)) || []).filter(p => p.chainId === 'solana').slice(0, 25);
     for (const p of profiles) {
-      try {
-        const d = await jget(DEX_TOKENS + p.tokenAddress);
-        const pairs = (d.pairs || []).filter(x => x.chainId === 'solana');
-        if (!pairs.length) continue;
-        pairs.sort((a, b) => (b.liquidity?.usd || 0) - (a.liquidity?.usd || 0));
-        const top = pairs[0];
-        const liq = +top.liquidity?.usd || 0;
-        const vol = +top.volume?.h24 || 0;
-        const mcap = +top.marketCap || +top.fdv || 0;
-        const price = +top.priceUsd || 0;
-        const created = +top.pairCreatedAt || 0;
-        const ageMin = created ? Math.round((Date.now() - created) / 60000) : -1;
-        let rug = { score: null, top10: null, risks: '' };
-        try {
-          const rj = await jget(RUG + p.tokenAddress + '/report', 10000);
-          const top10 = (rj.topHolders || []).slice(0, 10).reduce((a, x) => a + (x.pct || 0), 0);
-          rug = { score: rj.score, top10: +top10.toFixed(1), risks: (rj.risks || []).map(x => x.name).join(', ') };
-        } catch {}
-        const danger = DANGER.test(rug.risks || '');
-        const pass = liq >= CFG.minLiq && vol >= CFG.minVol && mcap >= CFG.minMcap && mcap <= CFG.maxMcap &&
-          ageMin >= CFG.minAgeMin && rug.top10 !== null && rug.top10 <= CFG.maxTop10 && !danger;
-        candidates.push({
-          symbol: top.baseToken?.symbol || '?',
-          name: top.baseToken?.name || '',
-          address: p.tokenAddress,
-          price, liq: Math.round(liq), vol: Math.round(vol), mcap: Math.round(mcap),
-          ageMin, rug, pass,
-        });
-      } catch {}
+      if (seen.has(p.tokenAddress)) continue;
+      seen.add(p.tokenAddress);
+      const c = await analyzeToken(p.tokenAddress, { source: 'dexscreener_profiles' });
+      if (c) candidates.push(c);
     }
+    try {
+      const gt = await jget(GT + 'trending_pools?page=1', 15000);
+      for (const pool of (gt.data || []).slice(0, 20)) {
+        const addr = (pool?.relationships?.base_token?.data?.id || '').replace(/^solana_/, '');
+        if (!addr || seen.has(addr)) continue;
+        seen.add(addr);
+        const c = await analyzeToken(addr, { source: 'geckoterminal_trending' });
+        if (c) candidates.push(c);
+      }
+    } catch {}
     state.scans++;
     state.lastScanAt = new Date().toISOString();
     state.latest = {
       total: candidates.length,
       passed: candidates.filter(c => c.pass).length,
-      candidates: candidates.sort((a, b) => (b.pass - a.pass) || (b.vol - a.vol)).slice(0, 20),
+      candidates: candidates.sort((a, b) => (b.pass - a.pass) || (b.vol - a.vol)).slice(0, 25),
     };
     state.lastError = null;
   } catch (e) {
     state.lastError = String(e?.message || e);
   }
+  try { await marketOnce(); } catch {}
 }
 
-// Current prices for a watchlist (open paper positions).
 async function prices(addrs) {
   const out = {};
   if (!addrs.length) return out;
@@ -97,9 +139,7 @@ async function prices(addrs) {
       if (!best[a] || l > best[a].liq) best[a] = { price: +x.priceUsd || 0, liq: Math.round(l), vol: Math.round(+x.volume?.h24 || 0) };
     }
     for (const a of addrs) out[a] = best[a] || null;
-  } catch (e) {
-    out._error = String(e?.message || e);
-  }
+  } catch (e) { out._error = String(e?.message || e); }
   return out;
 }
 
@@ -108,6 +148,7 @@ const server = http.createServer(async (req, res) => {
   const u = new URL(req.url, 'http://x');
   if (u.pathname === '/health') return res.end(JSON.stringify({ ok: true, scans: state.scans, lastScanAt: state.lastScanAt }));
   if (u.pathname === '/latest') return res.end(JSON.stringify(state));
+  if (u.pathname === '/market') return res.end(JSON.stringify(state.market));
   if (u.pathname === '/scan') { await scanOnce(); return res.end(JSON.stringify(state)); }
   if (u.pathname === '/prices') {
     const addrs = (u.searchParams.get('addrs') || '').split(',').map(s => s.trim()).filter(Boolean);
@@ -119,7 +160,6 @@ const server = http.createServer(async (req, res) => {
 server.listen(PORT, () => {
   console.log('profit-engine listening on', PORT);
   scanOnce().catch(() => {});
-  // next scan 10 min after previous one finishes
   const loop = async () => { try { await scanOnce(); } catch {} setTimeout(loop, SCAN_EVERY_MS); };
   setTimeout(loop, SCAN_EVERY_MS);
 });
