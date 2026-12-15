@@ -1,0 +1,47 @@
+{
+  "captured_at_utc": "2026-12-15T14:00:56Z",
+  "sources": [
+    "https://profit-engine-d4ol.onrender.com/latest",
+    "https://meme-scan.nord686.workers.dev/paper",
+    "https://profit-engine-d4ol.onrender.com/feeds"
+  ],
+  "scan": {
+    "lastScanAt": "2026-12-15T13:59:47.618Z",
+    "total": 41,
+    "passed": 12,
+    "passed_symbols": ["SOL", "HAMX", "ORDYNALS", "BDOG", "Punch", "TWO", "SKYNET", "SANTAHAT", "BROK", "PENGUIN", "ORDILINK", "UEI"]
+  },
+  "paper": {
+    "updatedAt": "2026-12-15T14:00:56.087Z",
+    "start": 100,
+    "equity": 99.79,
+    "unrealizedUsd": -0.21,
+    "realizedUsd": 0,
+    "opened": 3,
+    "closed": 0,
+    "riskUsdPerTrade": 1,
+    "positions": [
+      {"symbol": "LUCI", "entry": 0.0001365, "last": 0.000133, "pct": -2.56},
+      {"symbol": "HAMX", "entry": 0.000158304, "last": 0.0001395, "pct": -11.88},
+      {"symbol": "ORDYNALS", "entry": 0.000151266, "last": 0.0001636, "pct": 8.15}
+    ]
+  },
+  "feeds": {
+    "superteam": 5,
+    "github": 20,
+    "yields": 10,
+    "airdrops": 10
+  },
+  "income": {
+    "received_usd": 0,
+    "spent_usd": 0,
+    "user_funds_at_risk_usd": 0
+  },
+  "listing": {
+    "title": "Build Station: Winter Challenge | Race Updates",
+    "reward_usd": 1000,
+    "winners": 15,
+    "deadline_utc": "2027-01-19T16:59:59Z",
+    "entries_when_checked": 92
+  }
+}
