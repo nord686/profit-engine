@@ -623,6 +623,13 @@ async function buildPlan(u) {
 const server = http.createServer(async (req, res) => {
   res.setHeader('content-type', 'application/json');
   const u = new URL(req.url, 'http://x');
+  if (u.pathname === '/slides' || u.pathname === '/slides/') {
+    try {
+      const html = fs.readFileSync(new URL('./docs/slides.html', import.meta.url), 'utf8');
+      res.setHeader('content-type', 'text/html; charset=utf-8');
+      return res.end(html);
+    } catch (e) { res.statusCode = 500; return res.end('slides missing'); }
+  }
   if (u.pathname === '/desk' || u.pathname === '/desk/') {
     try {
       let html = fs.readFileSync(new URL('./docs/desk.html', import.meta.url), 'utf8');
