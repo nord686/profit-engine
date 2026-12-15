@@ -73,7 +73,7 @@ footer{margin-top:28px;color:var(--muted);font-size:12px;line-height:1.55;border
 <div class="wrap">
 <header>
   <div class="brand"><span class="diamond"></span>PROFITENGINE</div>
-  <div class="meta">RADAR · SNAPSHOT 15 DEC 2026 · 14:00 UTC</div>
+  <div class="meta" id="metaState">RADAR · SNAPSHOT 15 DEC 2026 · 14:00 UTC</div>
   <a class="btn" href="https://x.com/itscamera686/status/2132843327829782690" target="_blank" rel="noopener">▶ Race Update #1</a>
 </header>
 
@@ -99,11 +99,11 @@ footer{margin-top:28px;color:var(--muted);font-size:12px;line-height:1.55;border
       <thead><tr><th>Token</th><th class="num">Liquidity</th><th class="num">Δ 1h</th><th class="num">Rug score</th><th>Class</th></tr></thead>
       <tbody id="scanRows"></tbody>
     </table>
-    <div class="banner">Filters: liquidity, volume, mcap, age, top-10 holders &amp; insider-transfer networks; danger strings rejected. Live: <a href="https://profit-engine-d4ol.onrender.com/latest" target="_blank" rel="noopener">/latest</a> · <a href="https://profit-engine-d4ol.onrender.com/health" target="_blank" rel="noopener">/health</a></div>
+    <div class="banner">Filters: liquidity, volume, mcap, age, top-10 holders &amp; insider-transfer networks; danger strings rejected. Live: <a href="https://meme-scan.nord686.workers.dev/latest" target="_blank" rel="noopener">/latest</a> · <a href="https://meme-scan.nord686.workers.dev/opps" target="_blank" rel="noopener">/opps</a></div>
   </section>
 
   <section class="card">
-    <h2>Paper risk book · $100 start</h2>
+    <h2>Paper risk book</h2>
     <div id="positions"></div>
     <div class="banner">Paper only — no real funds traded or touched. Stop-loss, take-profit and 2%/side cost assumption apply.</div>
   </section>
@@ -160,10 +160,10 @@ footer{margin-top:28px;color:var(--muted);font-size:12px;line-height:1.55;border
 <section class="card">
   <h2>Live endpoints &amp; repository</h2>
   <div class="cta">
-    <a href="https://profit-engine-d4ol.onrender.com/latest" target="_blank" rel="noopener"><span class="k">Render · live scan</span><span class="v">profit-engine-d4ol.onrender.com/latest</span></a>
-    <a href="https://profit-engine-d4ol.onrender.com/feeds" target="_blank" rel="noopener"><span class="k">Render · feeds</span><span class="v">profit-engine-d4ol.onrender.com/feeds</span></a>
+    <a href="https://meme-scan.nord686.workers.dev/latest" target="_blank" rel="noopener"><span class="k">Worker · live scan</span><span class="v">meme-scan.nord686.workers.dev/latest</span></a>
+    <a href="https://meme-scan.nord686.workers.dev/opps" target="_blank" rel="noopener"><span class="k">Worker · feeds</span><span class="v">meme-scan.nord686.workers.dev/opps</span></a>
     <a href="https://meme-scan.nord686.workers.dev/paper" target="_blank" rel="noopener"><span class="k">Worker · paper book</span><span class="v">meme-scan.nord686.workers.dev/paper</span></a>
-    <a href="https://meme-scan.nord686.workers.dev/opps" target="_blank" rel="noopener"><span class="k">Worker · opportunities</span><span class="v">meme-scan.nord686.workers.dev/opps</span></a>
+    <a href="https://meme-scan.nord686.workers.dev/trades" target="_blank" rel="noopener"><span class="k">Worker · trades</span><span class="v">meme-scan.nord686.workers.dev/trades</span></a>
     <a href="https://github.com/nord686/profit-engine" target="_blank" rel="noopener"><span class="k">Repository</span><span class="v">github.com/nord686/profit-engine</span></a>
     <a href="https://x.com/itscamera686" target="_blank" rel="noopener"><span class="k">Build in public</span><span class="v">@itscamera686</span></a>
   </div>
@@ -179,7 +179,7 @@ footer{margin-top:28px;color:var(--muted);font-size:12px;line-height:1.55;border
 </section>
 
 <footer>
-  Snapshot: 15 Dec 2026, 14:00 UTC. Built by Andy (<a href="https://x.com/itscamera686" target="_blank" rel="noopener">@itscamera686</a>) with ProfitEngine, an autonomous agent, under one human account. AI-assisted editing used for Race Update #1 (allowed by the rules). Not financial advice. No user funds are at risk; paper P&amp;L is reported as-is.
+  Live data via Worker API (CORS); falls back to verified snapshot from 15 Dec 2026, 14:00 UTC when offline. Built by Andy (<a href="https://x.com/itscamera686" target="_blank" rel="noopener">@itscamera686</a>) with ProfitEngine, an autonomous agent, under one human account. AI-assisted editing used for Race Update #1 (allowed by the rules). Not financial advice. No user funds are at risk; paper P&amp;L is reported as-is.
 </footer>
 </div>
 
@@ -276,18 +276,17 @@ function copyAddr(id){
   if(navigator.clipboard) navigator.clipboard.writeText(t).then(()=>{},()=>{});
 }
 render(SNAP);
-(function tryLive(){
-  const urls = ["https://profit-engine-d4ol.onrender.com/latest","https://profit-engine-d4ol.onrender.com/feeds","https://meme-scan.nord686.workers.dev/paper"];
+function tryLive(){
+  const urls = ["https://meme-scan.nord686.workers.dev/latest","https://meme-scan.nord686.workers.dev/opps","https://meme-scan.nord686.workers.dev/paper"];
   const opts = {mode:"cors", cache:"no-store"};
-  if (AbortSignal.timeout) opts.signal = AbortSignal.timeout(3500);
+  if (AbortSignal.timeout) opts.signal = AbortSignal.timeout(5000);
   Promise.allSettled(urls.map(u => fetch(u, opts).then(r => r.ok ? r.json() : Promise.reject(new Error("HTTP "+r.status))))).then(res => {
-    let got = 0, live = {scan:{}, paper:{}, feeds:{}, walls:SNAP.walls};
+    let got = 0, live = {scan:SNAP.scan, paper:SNAP.paper, feeds:SNAP.feeds, walls:SNAP.walls};
     const [s, f, p] = res;
     if (s.status === "fulfilled" && s.value.latest) {
       const l = s.value.latest, scan = s.value;
       live.scan = { at: (scan.lastScanAt || "").replace("T"," ").slice(0,16)+" UTC", total: l.total, passed: l.passed,
         candidates: (l.candidates||[]).filter(c=>c.pass).map(c=>({s:c.symbol,liq:c.liq,h1:c.pc?c.pc.h1:null,rug:(c.rug&&c.rug.score)||0,cls:c.assetClass||"meme"})) };
-      if (scan.feeds) { live.feeds = feedMap(scan.feeds); }
       got++;
     }
     if (p.status === "fulfilled" && p.value.positions) {
@@ -298,12 +297,15 @@ render(SNAP);
     }
     if (f.status === "fulfilled" && f.value.superteam) { live.feeds = feedMap(f.value); got++; }
     if (got > 0) {
+      render(live);
       $("liveState").textContent = "LIVE DATA LOADED · " + got + "/3 SOURCES";
       $("liveState").previousElementSibling.className = "dot";
-      render(live);
+      if (live.scan && live.scan.at) $("metaState").textContent = "LIVE · LAST SCAN " + live.scan.at;
     }
   }).catch(()=>{});
-})();
+}
+tryLive();
+setInterval(tryLive, 60000);
 </script>
 </body>
 </html>
