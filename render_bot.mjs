@@ -335,6 +335,7 @@ const CG_VIA = 'https://r.jina.ai/';
 const CG_CACHE = new Map();
 const CG_TTL_MS = 120000;
 const SOL_RPC_URL = 'https://api.mainnet-beta.solana.com';
+const SOL_RPC_HELIUS = () => process.env.HELIUS_API_KEY ? 'https://mainnet.helius-rpc.com/?api-key=' + encodeURIComponent(process.env.HELIUS_API_KEY) : null;
 const sleepMs = (ms) => new Promise(r => setTimeout(r, ms));
 
 async function cgJson(url, headers = {}, ms = 14000) {
@@ -392,14 +393,18 @@ async function cgGet(path, { ttl = CG_TTL_MS } = {}) {
 }
 
 async function solRpc(method, params) {
+  const helius = SOL_RPC_HELIUS();
+  const endpoints = helius ? [helius, SOL_RPC_URL] : [SOL_RPC_URL];
   let lastErr = null;
-  for (let i = 0; i < 2; i++) {
-    try {
-      const r = await fetch(SOL_RPC_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }), signal: AbortSignal.timeout(12000) });
-      const d = await r.json();
-      if (d.error) throw new Error(d.error.message || 'rpc error');
-      return d.result;
-    } catch (e) { lastErr = e; await sleepMs(400); }
+  for (const url of endpoints) {
+    for (let i = 0; i < 2; i++) {
+      try {
+        const r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }), signal: AbortSignal.timeout(12000) });
+        const d = await r.json();
+        if (d.error) throw new Error(d.error.message || 'rpc error');
+        return d.result;
+      } catch (e) { lastErr = e; await sleepMs(400); }
+    }
   }
   throw lastErr || new Error('rpc failed');
 }
@@ -590,7 +595,7 @@ async function buildPlan(u) {
     coinRes.meta && { label: 'CoinGecko — token market data', url: coinRes.meta.url, via: coinRes.meta.via, cached: !!coinRes.meta.cached },
     histRes?.meta && { label: 'CoinGecko — 7-day hourly prices', url: histRes.meta.url, via: histRes.meta.via, cached: !!histRes.meta.cached },
     trendRes?.meta && isTrending && { label: 'CoinGecko — trending (token is trending)', url: trendRes.meta.url, via: trendRes.meta.via },
-    mint && { label: 'Solana RPC — getAccountInfo (jsonParsed)', url: SOL_RPC_URL, via: 'direct', note: 'mint authority, freeze authority, supply, decimals' },
+    mint && { label: 'Solana RPC — getAccountInfo (jsonParsed)', url: process.env.HELIUS_API_KEY ? 'https://mainnet.helius-rpc.com' : SOL_RPC_URL, via: process.env.HELIUS_API_KEY ? 'helius' : 'public', note: 'mint authority, freeze authority, supply, decimals; Helius primary with public fallback when HELIUS_API_KEY is set' },
     mint && { label: 'Solscan — token page', url: 'https://solscan.io/token/' + mint },
     dex && { label: 'DexScreener — pairs/liquidity', url: 'https://api.dexscreener.com/latest/dex/tokens/' + mint },
     dex && { label: 'RugCheck — structure report', url: 'https://api.rugcheck.xyz/v1/tokens/' + mint + '/report' },
