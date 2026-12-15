@@ -87,7 +87,7 @@ footer{margin-top:28px;color:var(--muted);font-size:12px;line-height:1.55;border
 
 <div class="grid stats">
   <div class="stat"><div class="label">Tokens scanned</div><div class="num" id="sTotal">41</div><div class="sub" id="sPass">12 pass safety filters</div></div>
-  <div class="stat"><div class="label">Paper equity</div><div class="num" id="sEq">$99.79</div><div class="sub">from $100.00 · $1 risk/trade</div></div>
+  <div class="stat"><div class="label">Paper equity</div><div class="num" id="sEq">$99.79</div><div class="sub" id="eqSub">from $100.00 · $1 risk/trade</div></div>
   <div class="stat"><div class="label">Realized P&amp;L</div><div class="num amber">$0.00</div><div class="sub">unrealized <span id="sUnreal" class="amber">−$0.21</span></div></div>
   <div class="stat"><div class="label">Open feeds</div><div class="num mint">50</div><div class="sub">5 Superteam · 20 GitHub · 10 yields · 10 airdrops</div></div>
 </div>
@@ -199,7 +199,7 @@ const SNAP = {
     {s:"SANTAHAT", liq:31292, h1:-16.85, rug:1, cls:"meme"},
     {s:"BDOG", liq:23995, h1:-35.63, rug:1, cls:"meme"}
   ]},
-  paper: { eq:99.79, unreal:-0.21, realized:0, positions:[
+  paper: { eq:99.79, unreal:-0.21, realized:0, start:100, risk:1, positions:[
     {s:"LUCI", pct:-2.56, entry:0.0001365, last:0.000133},
     {s:"HAMX", pct:-11.88, entry:0.000158304, last:0.0001395},
     {s:"ORDYNALS", pct:8.15, entry:0.000151266, last:0.0001636}
@@ -250,6 +250,7 @@ function render(d){
   $("sPass").textContent = scan.passed + " pass safety filters";
   $("scanTime").textContent = scan.at || "LIVE";
   $("sEq").textContent = "$" + Number(paper.eq).toFixed(2);
+  $("eqSub").textContent = "from $" + Number(paper.start ?? 100).toFixed(2) + " · $" + Number(paper.risk ?? 1) + " risk/trade";
   const un = Number(paper.unreal ?? paper.unrealizedUsd ?? 0);
   $("sUnreal").textContent = (un<0?"−":"+") + "$" + Math.abs(un).toFixed(2);
   $("sUnreal").className = un<0 ? "amber" : "mint";
@@ -291,7 +292,7 @@ function tryLive(){
     }
     if (p.status === "fulfilled" && p.value.positions) {
       const pv = p.value;
-      live.paper = { eq: pv.totalEquity ?? pv.equity, unreal: pv.unrealizedUsd, realized: pv.realizedUsd,
+      live.paper = { eq: pv.totalEquity ?? pv.equity, unreal: pv.unrealizedUsd, realized: pv.realizedUsd, start: pv.startEquity ?? 100, risk: (pv.positions[0] && pv.positions[0].riskUsd) ?? 1,
         positions: pv.positions.map(x => ({s:x.symbol, pct:(x.lastPrice/x.entry-1)*100, entry:x.entry, last:x.lastPrice})) };
       got++;
     }
