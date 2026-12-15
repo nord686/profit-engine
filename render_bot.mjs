@@ -17,6 +17,8 @@ const AIRDROPS_RSS = 'https://airdrops.io/feed/';
 
 const CFG = {
   minLiq: 10000, minVol: 25000, minMcap: 50000, maxMcap: 5000000, maxTop10: 50, minAgeMin: 15,
+  // Structure gate (paper evidence 2026-12-15): insider transfer networks >15% and pool-adjusted top10 >45% underperform.
+  maxInsiderNetworksPct: 15, maxTop10NonPoolPct: 45,
   // Non-meme (major/LST/infra) tier: same 1% risk budget, stricter liquidity/volume/age.
   altMinLiq: 250000, altMinVol: 5000000, altMinAgeMin: 10080,
 };
@@ -37,6 +39,24 @@ async function jget(url, ms = 12000) {
   return r.json();
 }
 
+function structMetrics(rj) {
+  const supplyRaw = +(rj?.token?.supply || 0);
+  const nets = rj?.insiderNetworks || [];
+  const insiderNetworksPct = supplyRaw > 0 ? +((nets.reduce((a, n) => a + (n.currentHolding || 0), 0) / supplyRaw) * 100).toFixed(2) : 0;
+  const known = rj?.knownAccounts || {};
+  const pools = new Set();
+  for (const [k, v] of Object.entries(known)) {
+    if (/pool|amm|vault|liquidity|market|program/i.test(`${v?.type || ''} ${v?.name || ''}`)) pools.add(k);
+  }
+  for (const m of (rj?.markets || [])) {
+    if (m?.liquidityAAccount) pools.add(m.liquidityAAccount);
+    if (m?.liquidityBAccount) pools.add(m.liquidityBAccount);
+  }
+  const holders = (rj?.topHolders || []).filter(h => !pools.has(h.owner) && h.owner !== '11111111111111111111111111111111');
+  const top10NonPoolPct = +holders.slice(0, 10).reduce((a, h) => a + (h.pct || 0), 0).toFixed(2);
+  return { insiderNetworksPct, top10NonPoolPct, totalHolders: rj?.totalHolders ?? null };
+}
+
 async function analyzeToken(address, hint = {}) {
   try {
     const d = await jget(DEX_TOKENS + address);
@@ -51,20 +71,25 @@ async function analyzeToken(address, hint = {}) {
     const created = +top.pairCreatedAt || 0;
     const ageMin = created ? Math.round((Date.now() - created) / 60000) : -1;
     let rug = { score: null, top10: null, risks: '' };
+    let stats = { insiderNetworksPct: null, top10NonPoolPct: null, totalHolders: null };
     try {
       const rj = await jget(RUG + address + '/report', 10000);
       const top10 = (rj.topHolders || []).slice(0, 10).reduce((a, x) => a + (x.pct || 0), 0);
       rug = { score: rj.score, top10: +top10.toFixed(1), risks: (rj.risks || []).map(x => x.name).join(', ') };
+      stats = structMetrics(rj);
     } catch {}
     const danger = DANGER.test(rug.risks || '');
+    const structPass = stats.insiderNetworksPct !== null && stats.insiderNetworksPct <= CFG.maxInsiderNetworksPct &&
+      stats.top10NonPoolPct !== null && stats.top10NonPoolPct <= CFG.maxTop10NonPoolPct;
     const pass = liq >= CFG.minLiq && vol >= CFG.minVol && mcap >= CFG.minMcap && mcap <= CFG.maxMcap &&
-      ageMin >= CFG.minAgeMin && rug.top10 !== null && rug.top10 <= CFG.maxTop10 && !danger;
+      ageMin >= CFG.minAgeMin && rug.top10 !== null && rug.top10 <= CFG.maxTop10 && !danger && structPass;
     return {
       symbol: top.baseToken?.symbol || '?', name: top.baseToken?.name || '',
       address, price, liq: Math.round(liq), vol: Math.round(vol), mcap: Math.round(mcap),
       volH1: Math.round(+top.volume?.h1 || 0),
       pc: { m5: +top.priceChange?.m5 || 0, h1: +top.priceChange?.h1 || 0, h6: +top.priceChange?.h6 || 0, h24: +top.priceChange?.h24 || 0 },
-      ageMin, rug, pass, assetClass: 'meme', source: hint.source || 'dexscreener_profiles',
+      ageMin, rug, ...stats, pass, assetClass: 'meme', source: hint.source || 'dexscreener_profiles',
+      priority: +(Math.max(0, +top.priceChange?.h1 || 0) + 0.5 * Math.max(0, +top.priceChange?.h6 || 0)).toFixed(2),
     };
   } catch { return null; }
 }
@@ -130,15 +155,21 @@ async function analyzeAlt(address, hint = {}) {
     const assetClass = classifyAlt(symbol, fdv);
     if (liq < CFG.altMinLiq || vol < CFG.altMinVol || ageMin < CFG.altMinAgeMin || price <= 0) return null;
     let rug = { score: null, top10: null, risks: '' };
+    let stats = { insiderNetworksPct: null, top10NonPoolPct: null, totalHolders: null };
     try {
       const rj = await jget(RUG + address + '/report', 10000);
       const top10 = (rj.topHolders || []).slice(0, 10).reduce((a, x) => a + (x.pct || 0), 0);
       rug = { score: rj.score, top10: +top10.toFixed(1), risks: (rj.risks || []).map(x => x.name).join(', ') };
+      stats = structMetrics(rj);
     } catch {}
     if (DANGER.test(rug.risks || '')) return null;
+    if (assetClass !== 'major' && stats.insiderNetworksPct !== null && stats.insiderNetworksPct > CFG.maxInsiderNetworksPct) return null;
+    if (assetClass !== 'major' && stats.top10NonPoolPct !== null && stats.top10NonPoolPct > CFG.maxTop10NonPoolPct) return null;
     return {
       symbol, name: top.baseToken?.name || '', address, price, liq: Math.round(liq), vol: Math.round(vol),
-      mcap: Math.round(fdv), ageMin, rug, pass: true, assetClass, source: hint.source || 'geckoterminal_top_pools',
+      mcap: Math.round(fdv), ageMin, rug, ...stats, pass: true, assetClass, source: hint.source || 'geckoterminal_top_pools',
+      pc: { m5: +top.priceChange?.m5 || 0, h1: +top.priceChange?.h1 || 0, h6: +top.priceChange?.h6 || 0, h24: +top.priceChange?.h24 || 0 },
+      priority: +(Math.max(0, +top.priceChange?.h1 || 0) + 0.5 * Math.max(0, +top.priceChange?.h6 || 0)).toFixed(2),
     };
   } catch { return null; }
 }
