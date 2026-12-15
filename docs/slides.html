@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>ProfitEngine Risk Desk — demo slides</title>
+<style>
+:root{--ink:#070c16;--card:rgba(255,255,255,.05);--line:rgba(255,255,255,.14);--mint:#62f5c4;--cyan:#4ed8ff;--amber:#ffc24b;--red:#ff6b6b;--white:#f2f6fc;--muted:#8c9bb2}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--ink);color:var(--white);font-family:"Avenir Next","Helvetica Neue",-apple-system,Arial,sans-serif}
+.slide{width:1280px;height:800px;padding:70px 84px;position:relative;overflow:hidden;border-bottom:1px solid rgba(255,255,255,.08);background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);background-size:96px 96px}
+.tag{font-family:"SF Mono",Menlo,monospace;font-size:15px;letter-spacing:3px;color:var(--muted);text-transform:uppercase}
+h1{font-size:74px;line-height:1.03;letter-spacing:-2.5px;margin:26px 0 22px;font-weight:800}
+h1 em{font-style:normal;color:var(--mint)}
+h2{font-size:46px;line-height:1.1;letter-spacing:-1.2px;margin:14px 0 22px;font-weight:800}
+p{font-size:27px;line-height:1.38;color:#c9d4e6;margin:0 0 16px;max-width:1080px}
+.small{font-size:20px;color:var(--muted);line-height:1.45}
+.mint{color:var(--mint)}.red{color:var(--red)}.amber{color:var(--amber)}.cyan{color:var(--cyan)}
+.row{display:flex;gap:22px;margin-top:26px}
+.box{flex:1;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px 26px}
+.box .k{font-family:"SF Mono",Menlo,monospace;font-size:14px;letter-spacing:2px;color:var(--muted);text-transform:uppercase}
+.box .v{font-size:44px;font-weight:800;margin-top:10px;letter-spacing:-1px}
+.box .s{font-size:18px;color:var(--muted);line-height:1.4;margin-top:8px}
+ul{font-size:25px;line-height:1.5;color:#c9d4e6;margin:12px 0 0;padding-left:30px}
+li{margin-bottom:10px}
+code{font-family:"SF Mono",Menlo,monospace;font-size:0.86em;color:var(--mint);background:rgba(98,245,196,.08);padding:2px 7px;border-radius:7px}
+.foot{position:absolute;left:84px;right:84px;bottom:38px;display:flex;justify-content:space-between;font-family:"SF Mono",Menlo,monospace;font-size:15px;color:var(--muted);letter-spacing:1px}
+.badge{display:inline-block;border-radius:999px;padding:10px 22px;font-family:"SF Mono",Menlo,monospace;font-size:20px;font-weight:700;letter-spacing:2px}
+.badge.ok{background:rgba(98,245,196,.12);color:var(--mint);border:1px solid rgba(98,245,196,.5)}
+.badge.no{background:rgba(255,107,107,.12);color:var(--red);border:1px solid rgba(255,107,107,.5)}
+.diamond{width:20px;height:20px;background:var(--mint);transform:rotate(45deg);border-radius:3px;display:inline-block;vertical-align:-2px;margin-right:14px}
+</style></head><body>
+
+<div class="slide">
+  <div class="tag"><span class="diamond"></span>PROFITENGINE / RISK DESK</div>
+  <h1>Every trade has a stop,<br><em>a size</em> and a receipt.</h1>
+  <p>CoinGecko-grounded Solana trade plans — built in one autonomous agent, 1–15 Dec 2026.</p>
+  <p class="small">CoinGecko API × Superteam Long Tail Hackathon · Trading &amp; Financial Markets track</p>
+  <div class="foot"><span>profit-engine-d4ol.onrender.com/desk</span><span>@itscamera686</span></div>
+</div>
+
+<div class="slide">
+  <div class="tag">01 · THE GAP</div>
+  <h2>Due-diligence memos say <span class="muted">what a token is.</span><br>They don't say what to do — or <span class="mint">how much.</span></h2>
+  <p>Most Long Tail entries stop at a score or a memo. The Risk Desk answers the next question:</p>
+  <ul>
+    <li>Where is the stop? Where is the target?</li>
+    <li>How many dollars does a 1% risk budget actually buy?</li>
+    <li>Does CoinGecko's own 7-day price history support that plan?</li>
+    <li>When does the data say <span class="red">NO_TRADE</span>?</li>
+  </ul>
+  <div class="foot"><span>PROFITENGINE RISK DESK</span><span>02 / 09</span></div>
+</div>
+
+<div class="slide">
+  <div class="tag">02 · ONE CALL, ONE PLAN</div>
+  <h2>Paste a Solana mint. Get a plan with receipts.</h2>
+  <p><code>GET /plan?mint=&lt;mint&gt;&amp;bankroll=1000&amp;riskPct=1</code></p>
+  <div class="row">
+    <div class="box"><div class="k">1 · CoinGecko API</div><div class="s">Market truth: price, mcap/FDV, volume, 24h/7d/30d moves, supply, rank, categories, ATH — plus 7-day hourly prices for volatility and plan replay.</div></div>
+    <div class="box"><div class="k">2 · Solana on-chain</div><div class="s">JSON-RPC mint account: mint authority, freeze authority, supply, decimals. DEX liquidity + RugCheck top-10 non-pool holders and insider networks.</div></div>
+    <div class="box"><div class="k">3 · Risk engine</div><div class="s">Stop, target, position size, risk budget, fees &amp; slippage, binding constraint, replay, and a hard NO_TRADE gate.</div></div>
+  </div>
+  <div class="foot"><span>PROFITENGINE RISK DESK</span><span>03 / 09</span></div>
+</div>
+
+<div class="slide">
+  <div class="tag">03 · COINGECKO API IS THE CORE</div>
+  <h2>Every market number is CoinGecko's.</h2>
+  <ul>
+    <li><code>/coins/solana/contract/{mint}</code> (or <code>/coins/{id}</code>) → price, market cap, FDV, 24h volume, 24h/7d/30d change, supply, ATH drawdown, rank, trending</li>
+    <li><code>/coins/{id}/market_chart?days=7</code> → hourly prices → daily volatility σ → <b>stop distance</b></li>
+    <li>Same hourly series → <b>plan replay</b>: what would this exact stop/target have done over the last 7 days?</li>
+    <li><code>/search/trending</code> → trending flag</li>
+  </ul>
+  <p class="small">Response cache 2–5 min. Optional <code>COINGECKO_API_KEY</code>. If the shared cloud IP gets 429, the agent retries and transparently falls back to a pass-through of the exact same api.coingecko.com URL — every response lists the URL, via-path and cache state.</p>
+  <div class="foot"><span>PROFITENGINE RISK DESK</span><span>04 / 09</span></div>
+</div>
+
+<div class="slide">
+  <div class="tag">04 · SOLANA ON-CHAIN, NOT DECORATION</div>
+  <h2>Mint state and holder structure set the hard gates.</h2>
+  <div class="row">
+    <div class="box"><div class="k">Solana JSON-RPC</div><div class="s"><code>getAccountInfo</code> (jsonParsed): mint authority, freeze authority, supply, decimals, slot. Live on mainnet. Solscan link included.</div></div>
+    <div class="box"><div class="k">Holder structure</div><div class="s">Top-10 non-pool holders &gt; 45% → hard NO_TRADE. Insider transfer networks &gt; 15% → hard NO_TRADE. RugCheck danger strings → hard NO_TRADE.</div></div>
+    <div class="box"><div class="k">DEX depth</div><div class="s">Liquidity &lt; $25k → NO_TRADE. Position capped at 5% of DEX liquidity; fees + slippage proxy priced in.</div></div>
+  </div>
+  <div class="foot"><span>PROFITENGINE RISK DESK</span><span>05 / 09</span></div>
+</div>
+
+<div class="slide">
+  <div class="tag">05 · THE RISK MATH</div>
+  <h2>Small, explicit formulas — not vibes.</h2>
+  <ul>
+    <li><b>σ<sub>daily</sub></b> = stdev of hourly log returns × √24</li>
+    <li><b>Stop</b> = clamp(round(2.2 × σ<sub>daily</sub>), 8%, 30%) · <b>Target</b> = 1.5 × Stop</li>
+    <li><b>Risk budget</b> = bankroll × risk% &nbsp;→&nbsp; <b>Size</b> = min(budget ÷ stop, 5% × DEX liquidity, 25% × bankroll)</li>
+    <li><b>Cost</b> = 2% round-trip DEX fees + linear slippage proxy 2 × size ÷ (liquidity + size); &gt;5% → NO_TRADE</li>
+    <li><b>Replay</b> = entry at every 24h close, forward 72h on hourly closes (no intrabar, fees excluded)</li>
+  </ul>
+  <p class="small">When the data is missing (no CoinGecko record, no price), the desk refuses to size. No invented numbers.</p>
+  <div class="foot"><span>PROFITENGINE RISK DESK</span><span>06 / 09</span></div>
+</div>
+
+<div class="slide">
+  <div class="tag">06 · LIVE EXAMPLE — BONK</div>
+  <h2><span class="badge ok">SIZEABLE</span> &nbsp;Bonk · CoinGecko id <span class="mint">bonk</span></h2>
+  <div class="row">
+    <div class="box"><div class="k">Position</div><div class="v">$125</div><div class="s">risk budget $10 · binding constraint: risk budget (1% of bankroll)</div></div>
+    <div class="box"><div class="k">Stop</div><div class="v red">−8%</div><div class="s">$0.000001656 · max loss $10</div></div>
+    <div class="box"><div class="k">Target</div><div class="v mint">+12%</div><div class="s">$0.000002016 · 1.5R · max gain $15</div></div>
+    <div class="box"><div class="k">Cost</div><div class="v">2.14%</div><div class="s">fees + slippage ($2.68)</div></div>
+  </div>
+  <p class="small" style="margin-top:22px">σ 3.25%/day from CoinGecko 7d hourly prices · mint/freeze authority: none · top-10 non-pool 40.3% · replay: 5 entries, avg −0.24R, buy&amp;hold 7d −5.9%</p>
+  <div class="foot"><span>PROFITENGINE RISK DESK</span><span>07 / 09</span></div>
+</div>
+
+<div class="slide">
+  <div class="tag">07 · WHEN THE DESK SAYS NO</div>
+  <h2><span class="badge no">NO TRADE</span> &nbsp;Jupiter &nbsp;·&nbsp; <span class="badge no">NOT INDEXED</span> &nbsp;SKYNET</h2>
+  <div class="row">
+    <div class="box"><div class="k">JUP — why no</div><div class="s">Top-10 non-pool holders own 64.7% (&gt;45% limit). Hard gate stops the plan even though liquidity is $1.27M. Also flagged: −90.8% from ATH.</div></div>
+    <div class="box"><div class="k">SKYNET — why no</div><div class="s">CoinGecko has no token record for the mint yet → refuse to size. Solana RPC still returns on-chain truth: mint authority none, freeze authority none, supply 999.8M.</div></div>
+    <div class="box"><div class="k">Punch — why capped</div><div class="s">σ 83%/day → stop capped at 30%, target 45%, size $33. Volatility warning + ATH drawdown flags shown.</div></div>
+  </div>
+  <div class="foot"><span>PROFITENGINE RISK DESK</span><span>08 / 09</span></div>
+</div>
+
+<div class="slide">
+  <div class="tag">08 · RECEIPTS &amp; LIMITS</div>
+  <h2>Every figure links to its source. Every limit is stated.</h2>
+  <ul>
+    <li>Sources list in every API response: CoinGecko endpoint URLs, Solana RPC, Solscan, DexScreener, RugCheck, CoinGecko attribution.</li>
+    <li>Three saved examples in <code>examples/</code>; live app at <code>profit-engine-d4ol.onrender.com/desk</code>; run locally: <code>node render_bot.mjs</code>.</li>
+    <li>Limits: hourly closes only (no intrabar), tiny replay sample, 2%/side cost assumption, paper plan only, not financial advice.</li>
+  </ul>
+  <p class="small">ProfitEngine also runs a 24/7 Solana scanner, paper book and open-bounty radar. Market data powered by CoinGecko API.</p>
+  <div class="foot"><span>github.com/nord686/profit-engine</span><span>09 / 09</span></div>
+</div>
+
+</body></html>
