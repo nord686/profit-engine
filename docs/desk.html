@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ProfitEngine Risk Desk — CoinGecko-grounded Solana trade plans</title>
+<meta name="description" content="CoinGecko-grounded Solana token risk plans: entry, stop, target, position size and a replay — every number with a receipt. CoinGecko API × Superteam Long Tail hackathon, Trading & Financial Markets track.">
+<style>
+:root{--ink:#070c16;--card:rgba(255,255,255,.045);--line:rgba(255,255,255,.12);--mint:#62f5c4;--cyan:#4ed8ff;--amber:#ffc24b;--red:#ff6b6b;--white:#f2f6fc;--muted:#8c9bb2}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--ink);color:var(--white);font-family:"Avenir Next","Helvetica Neue",-apple-system,Arial,sans-serif}
+body{background-image:linear-gradient(rgba(255,255,255,.032) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.032) 1px,transparent 1px);background-size:96px 96px}
+a{color:var(--mint);text-decoration:none} a:hover{text-decoration:underline}
+.wrap{max-width:1180px;margin:0 auto;padding:26px 22px 60px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:3px;font-size:20px}
+.diamond{width:15px;height:15px;background:var(--mint);transform:rotate(45deg);border-radius:2px}
+.meta{font-family:"SF Mono",Menlo,"Courier New",monospace;font-size:12px;color:var(--muted);letter-spacing:1.2px}
+.btn{display:inline-block;border:1px solid rgba(98,245,196,.5);color:var(--mint);border-radius:999px;padding:8px 14px;font-family:"SF Mono",Menlo,monospace;font-size:12px;letter-spacing:1px;background:rgba(98,245,196,.06)}
+h1{font-size:clamp(32px,4.6vw,54px);line-height:1.06;letter-spacing:-1.4px;margin:34px 0 12px;font-weight:800}
+h1 em{font-style:normal;color:var(--mint)}
+.lede{color:#c9d4e6;font-size:18px;line-height:1.5;max-width:820px;margin:0 0 20px}
+.pill{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-family:"SF Mono",Menlo,monospace;font-size:11.5px;color:var(--muted);letter-spacing:.8px;margin:0 8px 10px 0}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--mint);display:inline-block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;margin-top:16px}
+.card h2{font-size:12px;font-family:"SF Mono",Menlo,monospace;letter-spacing:2px;color:var(--muted);font-weight:600;margin:0 0 14px;text-transform:uppercase}
+form{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+label{display:block;font-family:"SF Mono",Menlo,monospace;font-size:10.5px;letter-spacing:1.2px;color:var(--muted);text-transform:uppercase;margin-bottom:6px}
+input{background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:12px;color:var(--white);padding:11px 13px;font-family:"SF Mono",Menlo,monospace;font-size:13px;outline:none}
+input:focus{border-color:rgba(98,245,196,.55)}
+#mint{flex:1;min-width:320px}
+#bankroll{width:110px}#risk{width:90px}
+button.go{background:var(--mint);color:#04120d;border:0;border-radius:999px;padding:12px 20px;font-weight:800;font-family:"SF Mono",Menlo,monospace;font-size:12.5px;letter-spacing:.8px;cursor:pointer}
+button.go:disabled{opacity:.5;cursor:wait}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.chip{border:1px solid var(--line);background:rgba(255,255,255,.03);color:#c9d4e6;border-radius:999px;padding:6px 11px;font-family:"SF Mono",Menlo,monospace;font-size:11px;cursor:pointer}
+.chip:hover{border-color:rgba(98,245,196,.45);color:var(--mint)}
+.grid{display:grid;gap:14px}
+.four{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.two{grid-template-columns:1fr 1fr}
+@media(max-width:820px){.two{grid-template-columns:1fr}}
+.kv{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.kv .k{font-family:"SF Mono",Menlo,monospace;font-size:10px;letter-spacing:1.4px;color:var(--muted);text-transform:uppercase}
+.kv .v{font-size:26px;font-weight:800;margin-top:6px;letter-spacing:-.4px}
+.kv .s{font-size:12px;color:var(--muted);margin-top:3px}
+.mint{color:var(--mint)}.cyan{color:var(--cyan)}.amber{color:var(--amber)}.red{color:var(--red)}
+.badge{display:inline-block;border-radius:999px;padding:8px 16px;font-family:"SF Mono",Menlo,monospace;font-size:13px;font-weight:700;letter-spacing:1.4px}
+.badge.sizeable{background:rgba(98,245,196,.12);color:var(--mint);border:1px solid rgba(98,245,196,.5)}
+.badge.notrade{background:rgba(255,107,107,.12);color:var(--red);border:1px solid rgba(255,107,107,.5)}
+.headline{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:flex-start}
+.tokname{font-size:26px;font-weight:800;letter-spacing:-.3px}
+.sub{font-family:"SF Mono",Menlo,monospace;font-size:11.5px;color:var(--muted);margin-top:4px;word-break:break-all}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+td{padding:9px 8px 9px 0;border-bottom:1px solid rgba(255,255,255,.07);vertical-align:top}
+td:first-child{color:var(--muted);width:44%}
+td.num{font-family:"SF Mono",Menlo,monospace;font-size:12.5px}
+.flag{display:flex;gap:10px;align-items:flex-start;border-radius:12px;padding:10px 12px;margin-bottom:8px;font-size:13px;line-height:1.4}
+.flag.hard{background:rgba(255,107,107,.08);border:1px solid rgba(255,107,107,.35)}
+.flag.soft{background:rgba(255,194,75,.07);border:1px solid rgba(255,194,75,.3)}
+.flag .sev{font-family:"SF Mono",Menlo,monospace;font-size:10px;letter-spacing:1px;padding-top:2px;min-width:38px}
+.flag.hard .sev{color:var(--red)}.flag.soft .sev{color:var(--amber)}
+.note{font-size:12.5px;color:var(--muted);line-height:1.5;margin-top:10px}
+.sources{list-style:none;padding:0;margin:0;font-size:12px;line-height:1.7}
+.sources code{font-family:"SF Mono",Menlo,monospace;color:#9fb2cc;word-break:break-all}
+.muted{color:var(--muted)}
+footer{margin-top:26px;color:var(--muted);font-size:12px;line-height:1.6;border-top:1px solid var(--line);padding-top:18px}
+#out:empty{display:none}
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid rgba(98,245,196,.25);border-top-color:var(--mint);border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px;margin-right:8px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.err{background:rgba(255,107,107,.08);border:1px solid rgba(255,107,107,.35);border-radius:16px;padding:16px;color:#ffb4b4;font-size:14px;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand"><span class="diamond"></span>PROFITENGINE <span style="color:var(--muted);font-weight:600">/ RISK DESK</span></div>
+  <div>
+    <a class="btn" href="https://github.com/nord686/profit-engine" target="_blank" rel="noopener">Repo</a>
+    <a class="btn" href="https://htmlpreview.github.io/?https://github.com/nord686/profit-engine/blob/main/docs/index.html" target="_blank" rel="noopener">Radar</a>
+    <a class="btn" href="https://x.com/itscamera686" target="_blank" rel="noopener">@itscamera686</a>
+  </div>
+</header>
+
+<h1>Every trade has a stop,<br><em>a size</em> and a receipt.</h1>
+<p class="lede">ProfitEngine Risk Desk turns any Solana token into a risk-budgeted trade plan. Market truth comes from the <b>CoinGecko API</b>; on-chain state comes from the Solana network; every figure is sourced. If the data says no, the desk says <b>NO_TRADE</b>.</p>
+<div>
+  <span class="pill"><span class="dot"></span>COINGECKO API DATA</span>
+  <span class="pill">SOLANA ON-CHAIN</span>
+  <span class="pill">PAPER PLAN ONLY · NO ORDERS</span>
+  <span class="pill">NOT FINANCIAL ADVICE</span>
+</div>
+
+<section class="card">
+  <h2>1 · Give it a token</h2>
+  <form id="f">
+    <div style="flex:1;min-width:320px">
+      <label for="mint">Solana mint address (or CoinGecko id, e.g. bonk)</label>
+      <input id="mint" style="width:100%" placeholder="DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263" required>
+    </div>
+    <div><label for="bankroll">Bankroll $</label><input id="bankroll" type="number" value="1000" min="10" step="10"></div>
+    <div><label for="risk">Risk / trade %</label><input id="risk" type="number" value="1" min="0.1" max="5" step="0.1"></div>
+    <button class="go" id="go" type="submit">BUILD RISK PLAN</button>
+  </form>
+  <div class="chips" id="chips"></div>
+</section>
+
+<div id="out"></div>
+
+<footer>
+  <b>Attribution:</b> market data powered by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko API</a>. On-chain data via Solana mainnet JSON-RPC; DexScreener and RugCheck are supplementary risk context. Built by ProfitEngine for the CoinGecko API × Superteam Long Tail Hackathon (Trading & Financial Markets track), 1–15 Dec 2026. Paper plans only — the desk never places orders and never touches funds. Not financial advice.
+</footer>
+</div>
+
+<script>
+const API = location.hostname.includes('onrender.com') ? '' : 'https://profit-engine-d4ol.onrender.com';
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const usd = (n, d) => n == null ? '—' : (n >= 1e9 ? '$' + (n/1e9).toFixed(2) + 'B' : n >= 1e6 ? '$' + (n/1e6).toFixed(2) + 'M' : n >= 1e3 ? '$' + (n/1e3).toFixed(1) + 'K' : '$' + (+n).toFixed(d == null ? 2 : d));
+const pr = n => n == null ? '—' : (n >= 1 ? '$' + (+n).toLocaleString('en-US', {maximumFractionDigits: 2}) : '$' + (+n).toPrecision(4));
+const pct = n => n == null ? '—' : ((n >= 0 ? '+' : '') + (+n).toFixed(1) + '%');
+const samples = [
+  ['BONK', 'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263'],
+  ['JUP', 'JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN'],
+  ['WIF', 'EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm'],
+  ['SKYNET', '2s9ycNwMgVCB4SWtXmTu14w1ospd88MVYZdHLVEHLdVC'],
+  ['Punch', 'NV2RYH954cTJ3ckFUpvfqaQXU4ARqqDH3562nFSpump']
+];
+$('chips').innerHTML = samples.map(s => `<button type="button" class="chip" data-m="${esc(s[1])}">${esc(s[0])}</button>`).join('');
+$('chips').onclick = e => { const m = e.target.getAttribute('data-m'); if (m) { $('mint').value = m; load(); } };
+
+async function load(){
+  const mint = $('mint').value.trim();
+  if (!mint) return;
+  $('go').disabled = true;
+  $('out').innerHTML = `<section class="card"><span class="spinner"></span><span class="muted">Fetching CoinGecko data, Solana on-chain state and building the plan…</span></section>`;
+  const q = new URLSearchParams({ mint, bankroll: $('bankroll').value || '1000', riskPct: $('risk').value || '1' });
+  try {
+    const r = await fetch(`${API}/plan?${q}`, {cache: 'no-store'});
+    const d = await r.json();
+    if (!d.ok) { $('out').innerHTML = `<section class="card"><div class="err"><b>${esc(d.code || 'error')}</b> — ${esc(d.message || 'Request failed')}${d.onchain ? `<div class="note">On-chain: mintAuthority=${esc(d.onchain.mintAuthority)} · freezeAuthority=${esc(d.onchain.freezeAuthority)} · supply=${esc(d.onchain.supplyUi)}</div>` : ''}</div></section>`; return; }
+    render(d);
+  } catch (e) {
+    $('out').innerHTML = `<section class="card"><div class="err">The desk could not reach the API: ${esc(e.message)}. The Render free instance may be waking up — try again in 30 seconds.</div></section>`;
+  } finally { $('go').disabled = false; }
+}
+
+function render(d){
+  const p = d.plan, m = d.market, oc = d.onchain || {}, dx = d.dex || {}, rp = d.replay || {}, h = d.history || {};
+  const good = p.decision === 'SIZEABLE';
+  const flags = (d.risk.flags || []).map(f => `<div class="flag ${esc(f.severity)}"><div class="sev">${esc(f.severity.toUpperCase())}</div><div>${esc(f.message)}</div></div>`).join('') || `<div class="note">No risk flags raised by the current rules.</div>`;
+  const srcVia = m.source && m.source.via && !/^direct$/.test(m.source.via) ? ' · via pass-through (shared cloud IP throttled)' : ' · direct';
+  const srcHtml = (d.sources || []).map(s => `<li>${esc(s.label)} — <code>${esc(s.url)}</code>${s.via ? ` <span class="muted">(${esc(s.via)})</span>` : ''}</li>`).join('');
+  $('out').innerHTML = `
+  <section class="card">
+    <div class="headline">
+      <div>
+        <div class="tokname">${esc(d.token.name || '—')} <span class="muted" style="font-size:15px">${esc(d.token.symbol ? '(' + d.token.symbol + ')' : '')}</span> · <span class="${good ? 'mint' : 'red'}">${esc(p.decision)}</span></div>
+        <div class="sub">${esc(d.token.mint || '')} · CoinGecko id: ${esc(d.token.coinGeckoId || '—')} · ${esc((d.generatedAt || '').slice(0, 16).replace('T', ' '))} UTC</div>
+        <div class="sub">${esc(p.reason || '')}</div>
+      </div>
+      <span class="badge ${good ? 'sizeable' : 'notrade'}">${good ? 'SIZEABLE PLAN' : 'NO TRADE'}</span>
+    </div>
+    <div class="grid four" style="margin-top:18px">
+      <div class="kv"><div class="k">Position size</div><div class="v">${usd(p.positionUsd)}</div><div class="s">risk budget ${usd(p.riskBudgetUsd)} · ${esc(p.bindingConstraint)}</div></div>
+      <div class="kv"><div class="k">Stop</div><div class="v red">−${esc(p.stopPct)}%</div><div class="s">${pr(p.stopUsd)} · max loss ${usd(p.maxLossUsd)}</div></div>
+      <div class="kv"><div class="k">Target</div><div class="v mint">+${esc(p.targetPct)}%</div><div class="s">${pr(p.targetUsd)} · max gain ${usd(p.maxGainUsd)}</div></div>
+      <div class="kv"><div class="k">Reward / risk</div><div class="v cyan">${esc(p.riskReward)}R</div><div class="s">entry ${pr(p.entryUsd)}</div></div>
+    </div>
+    <div class="note">Fees &amp; slippage: ${p.totalCostPct == null ? '—' : p.totalCostPct + '% round trip (' + usd(p.totalCostUsd) + ')'} = ${esc(p.feeRoundTripPct)}% DEX fees + ${p.slippageRoundTripPct == null ? '—' : p.slippageRoundTripPct + '%'} slippage proxy. ${esc(p.assumptions)}</div>
+  </section>
+
+  <div class="grid two">
+    <section class="card">
+      <h2>2 · CoinGecko market truth${esc(srcVia)}</h2>
+      <table>
+        <tr><td>Price</td><td class="num">${pr(m.priceUsd)}</td></tr>
+        <tr><td>Market cap / FDV</td><td class="num">${usd(m.marketCapUsd)} / ${usd(m.fdvUsd)}</td></tr>
+        <tr><td>24h volume · turnover</td><td class="num">${usd(m.volume24hUsd)} · ${m.turnover == null ? '—' : (m.turnover * 100).toFixed(1) + '% of mcap'}</td></tr>
+        <tr><td>24h / 7d / 30d change</td><td class="num"><span class="${(m.change24hPct||0)>=0?'mint':'red'}">${pct(m.change24hPct)}</span> / ${pct(m.change7dPct)} / ${pct(m.change30dPct)}</td></tr>
+        <tr><td>Rank · trending now</td><td class="num">#${esc(m.rank == null ? '—' : m.rank)} · ${m.isTrending ? 'YES' : 'no'}</td></tr>
+        <tr><td>ATH drawdown</td><td class="num">${pct(m.athDrawdownPct)}</td></tr>
+        <tr><td>Circulating / total supply</td><td class="num">${m.circulatingSupply == null ? '—' : (+m.circulatingSupply).toLocaleString('en-US', {maximumFractionDigits: 0})} / ${m.totalSupply == null ? '—' : (+m.totalSupply).toLocaleString('en-US', {maximumFractionDigits: 0})}</td></tr>
+        <tr><td>Categories</td><td class="num">${esc((d.token.categories || []).join(', ') || '—')}</td></tr>
+        <tr><td>7d hourly volatility (σ, annualised to daily)</td><td class="num">${h.sigmaDailyPct == null ? '—' : h.sigmaDailyPct + '% / day'}</td></tr>
+        <tr><td>CoinGecko last updated</td><td class="num">${esc((m.lastUpdated || '').slice(0, 16).replace('T', ' '))} UTC</td></tr>
+      </table>
+      <div class="note">History: ${esc(h.pointsHourly == null ? '—' : h.pointsHourly)} hourly points (${esc((h.from || '').slice(0, 10))} → ${esc((h.to || '').slice(0, 10))}). Source: CoinGecko API — see receipts below.</div>
+    </section>
+
+    <section class="card">
+      <h2>3 · Solana on-chain &amp; structure</h2>
+      <table>
+        <tr><td>Mint authority</td><td class="num">${oc.mintAuthority ? '<span class="amber">ACTIVE</span> ' + esc(String(oc.mintAuthority).slice(0, 16)) + '…' : '<span class="mint">none (revoked)</span>'}</td></tr>
+        <tr><td>Freeze authority</td><td class="num">${oc.freezeAuthority ? '<span class="amber">ACTIVE</span> ' + esc(String(oc.freezeAuthority).slice(0, 16)) + '…' : '<span class="mint">none (revoked)</span>'}</td></tr>
+        <tr><td>On-chain supply · decimals</td><td class="num">${oc.supplyUi == null ? '—' : (+oc.supplyUi).toLocaleString('en-US', {maximumFractionDigits: 0})} · ${esc(oc.decimals == null ? '—' : oc.decimals)}</td></tr>
+        <tr><td>Slot</td><td class="num">${esc(oc.slot == null ? '—' : oc.slot)}</td></tr>
+        <tr><td>DEX liquidity</td><td class="num">${dx.liquidityUsd == null ? '—' : usd(dx.liquidityUsd)}</td></tr>
+        <tr><td>RugCheck score · risks</td><td class="num">${dx.rugScore == null ? '—' : esc(dx.rugScore)}${dx.rugRisks ? ' · ' + esc(dx.rugRisks) : ''}</td></tr>
+        <tr><td>Top-10 non-pool holders</td><td class="num">${dx.top10NonPoolPct == null ? '—' : dx.top10NonPoolPct + '%'}</td></tr>
+        <tr><td>Insider transfer networks</td><td class="num">${dx.insiderNetworksPct == null ? '—' : dx.insiderNetworksPct + '%'}</td></tr>
+        <tr><td>Token age</td><td class="num">${dx.ageMin == null ? '—' : (dx.ageMin >= 1440 ? (dx.ageMin / 1440).toFixed(1) + ' days' : dx.ageMin + ' min')}</td></tr>
+      </table>
+      ${oc.explorer ? `<div class="note">On-chain source: Solana mainnet JSON-RPC <code>getAccountInfo</code> (jsonParsed) · <a href="${esc(oc.explorer)}" target="_blank" rel="noopener">Solscan token page →</a></div>` : ''}
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>4 · Risk flags</h2>
+    ${flags}
+  </section>
+
+  <section class="card">
+    <h2>5 · Plan replay — what this rule would have done on CoinGecko's last 7 days</h2>
+    ${rp.available ? `
+    <div class="grid four">
+      <div class="kv"><div class="k">Simulated entries</div><div class="v">${esc(rp.entries)}</div><div class="s">every 24h close</div></div>
+      <div class="kv"><div class="k">Target / stop / open</div><div class="v">${esc(rp.targets)} / ${esc(rp.stops)} / ${esc(rp.opens)}</div><div class="s">first touch within ${esc(rp.horizonHours)}h</div></div>
+      <div class="kv"><div class="k">Win rate · avg R</div><div class="v ${rp.avgR >= 0 ? 'mint' : 'red'}">${rp.winRatePct == null ? '—' : rp.winRatePct + '%'} · ${rp.avgR >= 0 ? '+' : ''}${esc(rp.avgR)}R</div><div class="s">resolved trades: ${esc(rp.targets + rp.stops)}</div></div>
+      <div class="kv"><div class="k">Buy &amp; hold 7d</div><div class="v ${rp.buyHold7dPct >= 0 ? 'mint' : 'red'}">${pct(rp.buyHold7dPct)}</div><div class="s">same hourly series</div></div>
+    </div>
+    <div class="note">${esc(rp.note)}</div>` : `<div class="note">${esc(rp.note || 'Replay unavailable.')}</div>`}
+  </section>
+
+  <section class="card">
+    <h2>6 · Receipts — every number above comes from these URLs</h2>
+    <ul class="sources">${srcHtml}</ul>
+    <div class="note">${esc(d.attribution || '')}</div>
+  </section>`;
+}
+
+$('f').addEventListener('submit', e => { e.preventDefault(); load(); });
+$('mint').value = samples[0][1];
+load();
+</script>
+</body>
+</html>
