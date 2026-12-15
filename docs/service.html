@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ProfitEngine — Solana Token Safety &amp; Opportunity Report</title>
+<meta name="description" content="One-page, source-linked Solana token safety and risk-budget report: hard gates, entry/stop/target sizing, 7-day replay, receipts. $49 snapshot, $149 deep dive. USDC on Solana.">
+<style>
+:root{--ink:#070c16;--card:rgba(255,255,255,.045);--line:rgba(255,255,255,.12);--mint:#62f5c4;--cyan:#4ed8ff;--amber:#ffc24b;--red:#ff6b6b;--white:#f2f6fc;--muted:#8c9bb2}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--ink);color:var(--white);font-family:"Avenir Next","Helvetica Neue",-apple-system,Arial,sans-serif}
+body{background-image:linear-gradient(rgba(255,255,255,.032) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.032) 1px,transparent 1px);background-size:96px 96px}
+a{color:var(--mint);text-decoration:none} a:hover{text-decoration:underline}
+.wrap{max-width:1180px;margin:0 auto;padding:26px 22px 60px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:3px;font-size:20px}
+.diamond{width:15px;height:15px;background:var(--mint);transform:rotate(45deg);border-radius:2px}
+.meta{font-family:"SF Mono",Menlo,"Courier New",monospace;font-size:12px;color:var(--muted);letter-spacing:1.2px}
+.btn{display:inline-block;border:1px solid rgba(98,245,196,.5);color:var(--mint);border-radius:999px;padding:8px 14px;font-family:"SF Mono",Menlo,monospace;font-size:12px;letter-spacing:1px;background:rgba(98,245,196,.06)}
+h1{font-size:clamp(30px,4.4vw,50px);line-height:1.07;letter-spacing:-1.3px;margin:34px 0 12px;font-weight:800}
+h1 em{font-style:normal;color:var(--mint)}
+.lede{color:#c9d4e6;font-size:18px;line-height:1.5;max-width:840px;margin:0 0 20px}
+.pill{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-family:"SF Mono",Menlo,monospace;font-size:11.5px;color:var(--muted);letter-spacing:.8px;margin:0 8px 10px 0}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--mint);display:inline-block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;margin-top:16px}
+.card h2{font-size:12px;font-family:"SF Mono",Menlo,monospace;letter-spacing:2px;color:var(--muted);font-weight:600;margin:0 0 14px;text-transform:uppercase}
+.grid{display:grid;gap:14px}
+.three{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.two{grid-template-columns:1fr 1fr}
+@media(max-width:820px){.two{grid-template-columns:1fr}}
+.tier{border:1px solid var(--line);border-radius:18px;padding:18px 18px 16px;background:rgba(255,255,255,.025);display:flex;flex-direction:column;gap:10px}
+.tier.hot{border-color:rgba(98,245,196,.45);background:rgba(98,245,196,.05)}
+.tier .name{font-family:"SF Mono",Menlo,monospace;font-size:11.5px;letter-spacing:1.6px;color:var(--muted);text-transform:uppercase}
+.tier .price{font-size:40px;font-weight:800;letter-spacing:-1px}
+.tier .price small{font-size:13px;font-weight:600;color:var(--muted);letter-spacing:0}
+.tier ul{margin:4px 0 0;padding-left:18px;color:#c9d4e6;font-size:14px;line-height:1.55}
+.tier li{margin-bottom:6px}
+.tier .cta{margin-top:auto;display:inline-block;text-align:center;background:var(--mint);color:#04120d;border-radius:999px;padding:11px 16px;font-weight:800;font-family:"SF Mono",Menlo,monospace;font-size:12px;letter-spacing:.6px}
+.tier .cta.ghost{background:transparent;color:var(--mint);border:1px solid rgba(98,245,196,.5)}
+.kv{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.kv .k{font-family:"SF Mono",Menlo,monospace;font-size:10px;letter-spacing:1.4px;color:var(--muted);text-transform:uppercase}
+.kv .v{font-size:24px;font-weight:800;margin-top:6px;letter-spacing:-.4px}
+.kv .s{font-size:12px;color:var(--muted);margin-top:3px}
+.mint{color:var(--mint)}.cyan{color:var(--cyan)}.amber{color:var(--amber)}.red{color:var(--red)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+td{padding:9px 8px 9px 0;border-bottom:1px solid rgba(255,255,255,.07);vertical-align:top}
+td:first-child{color:var(--muted);width:44%}
+td.num{font-family:"SF Mono",Menlo,monospace;font-size:12.5px}
+code{font-family:"SF Mono",Menlo,monospace;color:#9fb2cc;word-break:break-all;font-size:12px}
+.note{font-size:12.5px;color:var(--muted);line-height:1.6;margin-top:10px}
+ol.steps{padding-left:20px;color:#c9d4e6;font-size:14px;line-height:1.6}
+ol.steps li{margin-bottom:8px}
+.addr{display:block;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:12px;padding:11px 13px;font-family:"SF Mono",Menlo,monospace;font-size:12px;color:var(--mint);word-break:break-all;margin-top:8px}
+footer{margin-top:26px;color:var(--muted);font-size:12px;line-height:1.6;border-top:1px solid var(--line);padding-top:18px}
+.badge{display:inline-block;border-radius:999px;padding:6px 12px;font-family:"SF Mono",Menlo,monospace;font-size:11px;font-weight:700;letter-spacing:1.2px}
+.badge.sizeable{background:rgba(98,245,196,.12);color:var(--mint);border:1px solid rgba(98,245,196,.5)}
+.badge.soft{background:rgba(255,194,75,.08);color:var(--amber);border:1px solid rgba(255,194,75,.35)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand"><span class="diamond"></span>PROFITENGINE <span style="color:var(--muted);font-weight:600">/ REPORTS</span></div>
+  <div>
+    <a class="btn" href="https://profit-engine-d4ol.onrender.com/desk" target="_blank" rel="noopener">Live desk</a>
+    <a class="btn" href="https://github.com/nord686/profit-engine" target="_blank" rel="noopener">Repo</a>
+    <a class="btn" href="https://x.com/itscamera686" target="_blank" rel="noopener">DM @itscamera686</a>
+  </div>
+</header>
+
+<h1>Before you buy it,<br><em>get a verdict</em> with receipts.</h1>
+<p class="lede">A one-page safety &amp; risk-budget report for any Solana token: the hard red flags, the structure, the 7-day price behavior, and — if the data allows — entry, stop, target and position size for your bankroll. Every claim is linked to its source. If the data says no, the report says <b>NO_TRADE</b> and tells you why.</p>
+<div>
+  <span class="pill"><span class="dot"></span>DELIVERED WITHIN 24H</span>
+  <span class="pill">USDC ON SOLANA</span>
+  <span class="pill">NO WALLET CONNECT · NO CUSTODY</span>
+  <span class="pill">RESEARCH, NOT FINANCIAL ADVICE</span>
+</div>
+
+<div class="card">
+  <h2>Choose a report</h2>
+  <div class="grid three">
+    <div class="tier hot">
+      <div class="name">Snapshot</div>
+      <div class="price">$49 <small>USDC</small></div>
+      <ul>
+        <li><b>1 Solana token</b>, one mint you name</li>
+        <li>Hard-gate check: DEX liquidity, top-10 non-pool concentration, insider networks, mint/freeze authority, RugCheck risks</li>
+        <li>Risk-budgeted plan: entry, stop, target, position size, fee + slippage, max loss — sized to your bankroll</li>
+        <li>7-day replay of the rule on hourly prices</li>
+        <li>1-page PDF/Markdown + live JSON link + source list</li>
+        <li>Delivery within 24h after payment</li>
+      </ul>
+      <a class="cta" href="https://x.com/itscamera686" target="_blank" rel="noopener">Order via X DM</a>
+    </div>
+    <div class="tier">
+      <div class="name">Deep Dive</div>
+      <div class="price">$149 <small>USDC</small></div>
+      <ul>
+        <li>Everything in Snapshot, for <b>up to 3 tokens</b> or a small watchlist</li>
+        <li>30-day context: trend, ATH drawdown, turnover, volatility</li>
+        <li>3 bankroll / risk scenarios compared side by side</li>
+        <li>“What would change the verdict” checklist with exact thresholds</li>
+        <li>Async Q&amp;A in writing (one round)</li>
+        <li>Delivery within 24h after payment</li>
+      </ul>
+      <a class="cta ghost" href="https://x.com/itscamera686" target="_blank" rel="noopener">Order via X DM</a>
+    </div>
+    <div class="tier">
+      <div class="name">Custom / API</div>
+      <div class="price">Free <small>first look</small></div>
+      <ul>
+        <li>Try the engine yourself before paying: live <a href="https://profit-engine-d4ol.onrender.com/desk" target="_blank" rel="noopener">Risk Desk</a></li>
+        <li>One free lookup: <code>GET /plan?mint=&lt;mint&gt;&amp;bankroll=1000&amp;riskPct=1</code></li>
+        <li>Need it for your own app, fund or agent? Ask about a white-label report / API allowance</li>
+        <li>No guarantees, no signals, no hype — numbers and sources only</li>
+      </ul>
+      <a class="cta ghost" href="https://profit-engine-d4ol.onrender.com/desk" target="_blank" rel="noopener">Try the live desk</a>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Sample, from the live engine — BONK, 15 Dec 2026 19:08 UTC</h2>
+  <div class="grid three" style="margin-bottom:14px">
+    <div class="kv"><div class="k">Verdict</div><div class="v mint">SIZEABLE</div><div class="s">passed hard gates; 2 soft flags</div></div>
+    <div class="kv"><div class="k">Position on $1,000 · 1% risk</div><div class="v">$125</div><div class="s">max loss $10 · max gain $15</div></div>
+    <div class="kv"><div class="k">Plan</div><div class="v">−8% / +12%</div><div class="s">cost 2.14% round trip · R:R 1.5</div></div>
+  </div>
+  <table>
+    <tr><td>Market (CoinGecko API)</td><td class="num">$1.81e-6 · mcap $158.9M · 24h vol $18.8M · rank 162 · −96.9% from ATH</td></tr>
+    <tr><td>Structure (DexScreener + RugCheck)</td><td class="num">DEX liquidity $177.5k · top-10 non-pool 40.34% · insider 0.09% · RugCheck 101 (mutable metadata)</td></tr>
+    <tr><td>On-chain (Solana RPC)</td><td class="num">mint authority: none · freeze authority: none · decimals 5</td></tr>
+    <tr><td>Volatility &amp; replay</td><td class="num">σ 3.35%/day · 7-day replay: 4 entries, 0 stop, 0 target, 4 open, avgR −0.08 · buy&amp;hold −4.93%</td></tr>
+    <tr><td>Binding constraint</td><td class="num">risk budget (1% of bankroll); slippage proxy 0.141%</td></tr>
+  </table>
+  <p class="note">Soft flags in this sample: RugCheck score 101 (mutable metadata) and −96.9% from ATH (falling-knife regime). The report does not hide them. Full raw JSON: <a href="https://profit-engine-d4ol.onrender.com/plan?mint=DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263&bankroll=1000&riskPct=1" target="_blank" rel="noopener">/plan?mint=BONK…</a>. A second sample with a refusal: <a href="https://profit-engine-d4ol.onrender.com/desk?preload=JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN" target="_blank" rel="noopener">JUP → NO_TRADE (top-10 non-pool 64.7%)</a>.</p>
+</div>
+
+<div class="card">
+  <h2>How to order</h2>
+  <div class="grid two">
+    <div>
+      <ol class="steps">
+        <li>DM <a href="https://x.com/itscamera686" target="_blank" rel="noopener">@itscamera686 on X</a> or email <a href="mailto:cloud686@icloud.com">cloud686@icloud.com</a>: tier, token mint (or contract address), bankroll, risk % per trade (default 1%).</li>
+        <li>I confirm the token is indexed by the data sources and quote the exact amount in USDC.</li>
+        <li>Send USDC (Solana) to the address below and reply with the transaction signature.</li>
+        <li>You get the report (PDF/Markdown) + live JSON link within 24h of confirmation. If the data cannot be pulled, you pay nothing.</li>
+      </ol>
+      <div class="note">Solana (SPL) USDC payment address:<span class="addr">5oj6YvkLjWh3AZxg5EBYjShghAgjxLUdypeAxcxbMw5G</span></div>
+      <div class="note">No wallet connection is requested. No keys, no seed, no custody. No trades are executed on your behalf.</div>
+    </div>
+    <div>
+      <div class="note" style="margin-top:0"><b>What the report checks (and why it can say no):</b></div>
+      <table>
+        <tr><td>Hard gates</td><td class="num">DEX liquidity &lt; $25k · top-10 non-pool &gt; 45% · insider networks &gt; 15% · RugCheck DANGER · round-trip cost &gt; 5% · not indexed / no price</td></tr>
+        <tr><td>Soft flags</td><td class="num">active mint/freeze authority · RugCheck &gt; 100 · −80%+ from ATH · turnover &lt; 5% · σ &gt; 25%/day</td></tr>
+        <tr><td>Sizing rule</td><td class="num">risk budget ÷ stop %; capped at 5% of DEX liquidity and 25% of bankroll; 2.2σ stop clamped 8–30%; target 1.5× stop</td></tr>
+      </table>
+      <p class="note">The same engine is public and open: <a href="https://github.com/nord686/profit-engine" target="_blank" rel="noopener">github.com/nord686/profit-engine</a>. The paid report adds a human-written one-pager, context, scenario comparison and fast turnaround.</p>
+    </div>
+  </div>
+</div>
+
+<footer>
+  ProfitEngine Reports · built by Andy, solo builder — <a href="https://x.com/itscamera686" target="_blank" rel="noopener">@itscamera686</a>. Data: CoinGecko API, Solana mainnet RPC, DexScreener, RugCheck. Research and risk sizing only — not financial advice, not a recommendation to buy or sell any token, no profit is promised. Past behavior and replays do not predict future results.
+</footer>
+</div>
+</body>
+</html>
