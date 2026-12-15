@@ -1,5 +1,5 @@
 // ProfitEngine — 24/7 off-device core (Render Web Service, free plan)
-// Multi-source radar: DexScreener profiles + GeckoTerminal trending Solana pools + CoinPaprika market movers.
+// Multi-source radar: DexScreener profiles + GeckoTerminal trending/top pools + CoinPaprika market movers.
 import http from 'node:http';
 
 const PORT = process.env.PORT || 3000;
@@ -13,6 +13,8 @@ const CP = 'https://api.coinpaprika.com/v1/tickers?limit=250';
 
 const CFG = {
   minLiq: 10000, minVol: 25000, minMcap: 50000, maxMcap: 5000000, maxTop10: 50, minAgeMin: 15,
+  // Non-meme (major/LST/infra) tier: same 1% risk budget, stricter liquidity/volume/age.
+  altMinLiq: 250000, altMinVol: 5000000, altMinAgeMin: 10080,
 };
 
 const state = {
@@ -55,7 +57,7 @@ async function analyzeToken(address, hint = {}) {
     return {
       symbol: top.baseToken?.symbol || '?', name: top.baseToken?.name || '',
       address, price, liq: Math.round(liq), vol: Math.round(vol), mcap: Math.round(mcap),
-      ageMin, rug, pass, source: hint.source || 'dexscreener_profiles',
+      ageMin, rug, pass, assetClass: 'meme', source: hint.source || 'dexscreener_profiles',
     };
   } catch { return null; }
 }
@@ -90,6 +92,41 @@ async function marketOnce() {
   state.market = out;
 }
 
+function classifyAlt(symbol, fdv) {
+  const sym = String(symbol || '').toUpperCase();
+  if (['SOL', 'BTC', 'ETH', 'USDC', 'USDT', 'BNB', 'XRP'].includes(sym) || fdv >= 50e6) return 'major';
+  if (/SOL$/.test(sym) || /STAKED|STAKE/i.test(sym)) return 'lst';
+  return 'infra';
+}
+
+async function analyzeAlt(address, hint = {}) {
+  try {
+    const d = await jget(DEX_TOKENS + address);
+    const pairs = (d.pairs || []).filter(x => x.chainId === 'solana');
+    if (!pairs.length) return null;
+    pairs.sort((a, b) => (b.liquidity?.usd || 0) - (a.liquidity?.usd || 0));
+    const top = pairs[0];
+    const liq = +top.liquidity?.usd || 0, vol = +top.volume?.h24 || 0;
+    const fdv = +top.marketCap || +top.fdv || 0, price = +top.priceUsd || 0;
+    const created = +top.pairCreatedAt || 0;
+    const ageMin = created ? Math.round((Date.now() - created) / 60000) : -1;
+    const symbol = top.baseToken?.symbol || '?';
+    const assetClass = classifyAlt(symbol, fdv);
+    if (liq < CFG.altMinLiq || vol < CFG.altMinVol || ageMin < CFG.altMinAgeMin || price <= 0) return null;
+    let rug = { score: null, top10: null, risks: '' };
+    try {
+      const rj = await jget(RUG + address + '/report', 10000);
+      const top10 = (rj.topHolders || []).slice(0, 10).reduce((a, x) => a + (x.pct || 0), 0);
+      rug = { score: rj.score, top10: +top10.toFixed(1), risks: (rj.risks || []).map(x => x.name).join(', ') };
+    } catch {}
+    if (DANGER.test(rug.risks || '')) return null;
+    return {
+      symbol, name: top.baseToken?.name || '', address, price, liq: Math.round(liq), vol: Math.round(vol),
+      mcap: Math.round(fdv), ageMin, rug, pass: true, assetClass, source: hint.source || 'geckoterminal_top_pools',
+    };
+  } catch { return null; }
+}
+
 async function scanOnce() {
   const candidates = [];
   try {
@@ -108,6 +145,16 @@ async function scanOnce() {
         if (!addr || seen.has(addr)) continue;
         seen.add(addr);
         const c = await analyzeToken(addr, { source: 'geckoterminal_trending' });
+        if (c) candidates.push(c);
+      }
+    } catch {}
+    try {
+      const top = await jget(GT + 'pools?page=1&sort=h24_volume_usd_desc', 15000);
+      for (const pool of (top.data || []).slice(0, 20)) {
+        const addr = (pool?.relationships?.base_token?.data?.id || '').replace(/^solana_/, '');
+        if (!addr || seen.has(addr)) continue;
+        seen.add(addr);
+        const c = await analyzeAlt(addr, { source: 'geckoterminal_top_pools' });
         if (c) candidates.push(c);
       }
     } catch {}
