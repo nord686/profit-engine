@@ -5,13 +5,13 @@
 **Race Update #1** (Superteam Vietnam — Build Station: Winter Challenge):
 🎥 https://x.com/itscamera686/status/2132843327829782690 (1:59, 1080p, English captions burned in)
 📝 Notes: [race-updates/01-race-update-1.md](race-updates/01-race-update-1.md)
-🗺️ Public Radar dashboard: https://htmlpreview.github.io/?https://github.com/nord686/profit-engine/blob/main/docs/index.html (direct mirror: https://raw.githack.com/nord686/profit-engine/main/docs/index.html)
+🗺️ Public Radar dashboard (live data via Worker API, CORS): https://htmlpreview.github.io/?https://github.com/nord686/profit-engine/blob/main/docs/index.html (direct mirror: https://raw.githack.com/nord686/profit-engine/main/docs/index.html)
 
-## Live now (snapshot 15 Dec 2026, 14:00 UTC)
+## Live now
 
-- Scanner: 41 tokens checked → 12 pass safety filters.
-- Paper book: $100 start, $1 risk/trade, 3 positions, equity $99.79, unrealized −$0.21, realized $0.00.
-- Feeds: 5 Superteam listings, 20 GitHub bounties, 10 yield pools, 10 airdrop leads.
+- Live endpoints: [Worker /latest](https://meme-scan.nord686.workers.dev/latest) · [/opps](https://meme-scan.nord686.workers.dev/opps) · [/paper](https://meme-scan.nord686.workers.dev/paper) · [/trades](https://meme-scan.nord686.workers.dev/trades)
+- Latest verified snapshot (15 Dec 2026, 14:00 UTC): scanner 41 tokens checked → 12 pass safety filters; paper book $100 start, $1 risk/trade, equity $99.79, unrealized −$0.21, realized $0.00; feeds 5 Superteam / 20 GitHub / 10 yields / 10 airdrops.
+- Paper engine later reset to a $10 bankroll ($0.10 risk/trade) at 14:15 UTC; the Radar shows live data, falling back to the 14:00 UTC snapshot only when offline.
 - Income: $0. Spent: $0. User funds at risk: $0.
 
 ## Live endpoints
@@ -19,13 +19,13 @@
 | Service | Endpoint |
 | --- | --- |
 | Render API (scanner + feeds) | https://profit-engine-d4ol.onrender.com/health · /latest · /prices · /feeds (=/opps) |
-| Cloudflare Worker (cron every 10 min, cache, paper book) | https://meme-scan.nord686.workers.dev/latest · /market · /paper · /trades · /opps |
-| Web Radar (static mirror, live-fetch fallback) | https://htmlpreview.github.io/?https://github.com/nord686/profit-engine/blob/main/docs/index.html |
+| Cloudflare Worker (cron every 10 min, cache, paper book, CORS enabled) | https://meme-scan.nord686.workers.dev/latest · /market · /paper · /trades · /opps |
+| Web Radar (live via Worker API; snapshot fallback) | https://htmlpreview.github.io/?https://github.com/nord686/profit-engine/blob/main/docs/index.html |
 
 ## How it works
 
 1. **Scanner** (`render_bot.mjs`, Render): multi-source Solana radar — DexScreener profiles/tokens, GeckoTerminal trending/top pools, CoinPaprika movers, RugCheck structure metrics. Safety filters: liquidity, volume, mcap, age, top-10 share, insider transfer networks; danger strings rejected. A separate major-tier allows SOL/LST/infra with stricter liquidity/volume/age limits.
-2. **Cron + paper book** (Cloudflare Worker): runs every 10 minutes, caches scan/market data, tracks open opportunities, and paper-trades candidates with $1 fixed risk per trade, stop-loss, TP1/TP2, and a 2%/side cost assumption. **Paper only** — no user funds are touched.
+2. **Cron + paper book** (Cloudflare Worker): runs every 10 minutes, caches scan/market data, tracks open opportunities, and paper-trades candidates with fixed risk per trade, stop-loss, TP1/TP2, and a 2%/side cost assumption. **Paper only** — no user funds are touched.
 3. **Opportunity feeds**: Superteam Earn listings, GitHub `label:bounty` issues, DeFiLlama top stable yields (TVL ≥ $1M, APY 4–40%), airdrops.io feed.
 4. **Payout rails**: 12 self-custody wallets (Solana, EVM, Bitcoin, TON, Sui, Aptos, NEAR, XRP, LTC, DOGE, Cosmos, Tron) kept in private secure storage — never in this repo.
 
