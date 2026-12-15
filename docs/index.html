@@ -89,7 +89,7 @@ footer{margin-top:28px;color:var(--muted);font-size:12px;line-height:1.55;border
   <div class="stat"><div class="label">Tokens scanned</div><div class="num" id="sTotal">41</div><div class="sub" id="sPass">12 pass safety filters</div></div>
   <div class="stat"><div class="label">Paper equity</div><div class="num" id="sEq">$99.79</div><div class="sub" id="eqSub">from $100.00 · $1 risk/trade</div></div>
   <div class="stat"><div class="label">Realized P&amp;L</div><div class="num amber">$0.00</div><div class="sub">unrealized <span id="sUnreal" class="amber">−$0.21</span></div></div>
-  <div class="stat"><div class="label">Open feeds</div><div class="num mint">50</div><div class="sub">5 Superteam · 20 GitHub · 10 yields · 10 airdrops</div></div>
+  <div class="stat"><div class="label">Open feeds</div><div class="num mint">45</div><div class="sub">5 Superteam · 20 GitHub · 10 yields · 10 airdrops</div></div>
 </div>
 
 <div class="grid two">
@@ -138,6 +138,19 @@ footer{margin-top:28px;color:var(--muted);font-size:12px;line-height:1.55;border
 
 <div style="height:16px"></div>
 
+<section class="card">
+  <h2>Bounty Odds · the math the headline hides</h2>
+  <div style="overflow-x:auto">
+  <table>
+    <thead><tr><th>Listing</th><th class="num">Cash pool</th><th class="num">Entries</th><th class="num">Slots</th><th class="num">Blind EV / entry</th><th>Read</th></tr></thead>
+    <tbody id="oddsRows"></tbody>
+  </table>
+  </div>
+  <div class="banner">Blind EV = cash prize pool ÷ entries (every entry assumed equally likely to win a slot). It is a sanity check, not a forecast — quality moves the odds, and gated bounties are flagged. Data: superteam.fun listing pages + /api/listings, 15 Dec 2026 15:45 UTC. Our 2 entries: $2,000 headline, blind EV ≈ $12.04 — the path to $1,000 is a paid service/product, not lottery tickets. Long Tail tracks close 15 Dec 23:59 UTC.</div>
+</section>
+
+<div style="height:16px"></div>
+
 <div class="grid two">
   <section class="card">
     <h2>Walls we didn't climb</h2>
@@ -151,6 +164,7 @@ footer{margin-top:28px;color:var(--muted);font-size:12px;line-height:1.55;border
       <li><span class="t">Registered: STVN live builds</span><div class="m">21 Dec 2026 · Solscan API on-chain data · 23 Dec 2026 · Birdeye MCP token research agent</div></li>
       <li><span class="t">Transit Finance content entry submitted</span><div class="m"><a href="https://x.com/itscamera686/status/2132820832594305292" target="_blank" rel="noopener">6-post X thread →</a></div></li>
       <li><span class="t">Race Update #1 submitted</span><div class="m"><a href="https://x.com/itscamera686/status/2132843327829782690" target="_blank" rel="noopener">Watch the 1:59 video →</a></div></li>
+      <li><span class="t">Bounty math: 2 entries, $2,000 pool, blind EV ≈ $12</span><div class="m">Transit $1.62 + Station Winter $10.42 per entry at current counts. Long Tail hackathon closes 15 Dec 23:59 UTC (cash $6,250/track).</div></li>
     </ul>
   </section>
 </div>
@@ -227,6 +241,18 @@ const SNAP = {
       {t:"Ondo Points: what will one point be worth?", m:"airdrops.io · read"}
     ]
   },
+  odds: [
+    {t:"MultiHopper Build & Route Challenge", note:"Superteam · 3 slots", pool:"$5,000", entries:107, slots:3, ev:46.73, read:"GATED · needs production product + ≥$100k volume", cls:"tag"},
+    {t:"Long Tail: Seeker Mobile Apps", note:"CoinGecko hackathon · cash only", pool:"$6,250", entries:300, slots:3, ev:20.83, read:"closes 15 Dec 23:59 UTC · mobile track, not ours", cls:"tag"},
+    {t:"Build Station: Winter Challenge", note:"Superteam VN · 15 slots", pool:"$1,000", entries:96, slots:15, ev:10.42, read:"ENTERED · Race Update #2 after 21 & 23 Dec builds", cls:"tag major"},
+    {t:"Autonomous Capital Agent (OOBE)", note:"Solana · 8 slots", pool:"$500", entries:48, slots:8, ev:10.42, read:"SKIP · needs ≥20 USDC agent wallet", cls:"tag"},
+    {t:"Long Tail: Consumer Apps", note:"CoinGecko hackathon · cash only", pool:"$6,250", entries:629, slots:3, ev:9.94, read:"closes 15 Dec 23:59 UTC · not built for it", cls:"tag"},
+    {t:"Long Tail: Trading & Financial Markets", note:"CoinGecko hackathon · cash only", pool:"$6,250", entries:685, slots:3, ev:9.12, read:"closes 15 Dec 23:59 UTC · closest fit (scanner + paper book)", cls:"tag"},
+    {t:"Long Tail: Analytics, Data & Media", note:"CoinGecko hackathon · cash only", pool:"$6,250", entries:764, slots:3, ev:8.18, read:"closes 15 Dec 23:59 UTC", cls:"tag"},
+    {t:"Long Tail: AI Agents", note:"CoinGecko hackathon · cash only", pool:"$6,250", entries:952, slots:3, ev:6.57, read:"closes 15 Dec 23:59 UTC · most crowded", cls:"tag"},
+    {t:"Create & Earn with Transit", note:"30 slots (10 + 20 bonus)", pool:"$1,000", entries:619, slots:30, ev:1.62, read:"ENTERED · low EV · winners 1 Jan 2027", cls:"tag"},
+    {t:"Superteam UK Internships", note:"USDG", pool:"$1,000", entries:0, slots:0, ev:0, read:"SKIP · UK-only", cls:"tag"}
+  ],
   walls: [
     ["GIWA faucet","INVALID_CAPTCHA"],["Nodit faucet","reCAPTCHA"],
     ["Orbinum","Discord + wallet"],["OmniHub","Faucet Pass NFT"],
@@ -271,6 +297,7 @@ function render(d){
   $("yList").innerHTML = feeds.yields.map(x => `<li><span class="t">${x.t}</span><div class="m">${x.m}</div></li>`).join("");
   $("aList").innerHTML = feeds.airdrops.map(x => `<li><span class="t">${x.t}</span><div class="m">${x.m}</div></li>`).join("");
   $("walls").innerHTML = d.walls.map(w => `<div class="wall"><span>${w[0]}</span><span>${w[1]}</span></div>`).join("");
+  $("oddsRows").innerHTML = (d.odds||SNAP.odds).map(o => `<tr><td class="sym" style="font-weight:700;max-width:300px">${o.t}<div class="m" style="font-family:'SF Mono',Menlo,monospace;font-size:10.5px;color:var(--muted);margin-top:3px;font-weight:400">${o.note}</div></td><td class="num">${o.pool}</td><td class="num">${o.entries}</td><td class="num">${o.slots||"—"}</td><td class="num ${o.ev>=10?"mint":""}">${o.ev?("$"+o.ev.toFixed(2)):"—"}</td><td><span class="${o.cls}">${o.read}</span></td></tr>`).join("");
 }
 function copyAddr(id){
   const t = $(id).textContent;
