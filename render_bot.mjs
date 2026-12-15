@@ -309,10 +309,29 @@ async function prices(addrs) {
   return out;
 }
 
+async function cgProbe() {
+  const out = {};
+  try {
+    const r = await fetch('https://api.coingecko.com/api/v3/ping', { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(12000) });
+    out.ping = { status: r.status, body: (await r.text()).slice(0, 120) };
+  } catch (e) { out.ping = { error: String(e?.message || e) }; }
+  try {
+    const r = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=solana&vs_currencies=usd', { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(12000) });
+    out.simple = { status: r.status, body: (await r.text()).slice(0, 160) };
+  } catch (e) { out.simple = { error: String(e?.message || e) }; }
+  try {
+    const r = await fetch('https://api.coingecko.com/api/v3/coins/solana/contract/DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263?localization=false&tickers=false&market_data=true&community_data=false&developer_data=false&sparkline=false', { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(15000) });
+    const t = await r.text();
+    out.contract = { status: r.status, body: t.slice(0, 220) };
+  } catch (e) { out.contract = { error: String(e?.message || e) }; }
+  return out;
+}
+
 const server = http.createServer(async (req, res) => {
   res.setHeader('content-type', 'application/json');
   const u = new URL(req.url, 'http://x');
   if (u.pathname === '/health') return res.end(JSON.stringify({ ok: true, scans: state.scans, lastScanAt: state.lastScanAt }));
+  if (u.pathname === '/cgtest') { res.setHeader('access-control-allow-origin','*'); return res.end(JSON.stringify(await cgProbe())); }
   if (u.pathname === '/latest') return res.end(JSON.stringify(state));
   if (u.pathname === '/market') return res.end(JSON.stringify(state.market));
   if (u.pathname === '/feeds' || u.pathname === '/opps') return res.end(JSON.stringify(state.feeds));
