@@ -63,7 +63,7 @@ td.num,th.num{text-align:right;font-family:"SF Mono",Menlo,monospace;font-size:1
 .cta a{display:block;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:rgba(255,255,255,.03)}
 .cta a .k{font-family:"SF Mono",Menlo,monospace;font-size:10px;letter-spacing:1.4px;color:var(--muted);display:block;margin-bottom:4px;text-transform:uppercase}
 .cta a .v{font-family:"SF Mono",Menlo,monospace;font-size:12.5px;color:var(--mint);word-break:break-all}
-footer{margin-top:28px;color:var(--muted);font-size:12px;line-height:1.55;border-top:1px solid var(--line);padding-top:19px}
+footer{margin-top:28px;color:var(--muted);font-size:12px;line-height:1.55;border-top:1px solid var(--line);padding-top:18px}
 .copy{background:none;border:1px solid var(--line);color:var(--mint);border-radius:999px;padding:5px 10px;font-family:"SF Mono",Menlo,monospace;font-size:11px;cursor:pointer;margin-left:6px}
 .addr{font-family:"SF Mono",Menlo,monospace;font-size:11.5px;color:#c9d4e6;word-break:break-all}
 .small{font-size:12px;color:var(--muted)}
@@ -210,7 +210,7 @@ const SNAP = {
       {t:"Create & Earn with Transit: Share Your Trading Experience", m:"1,000 USDC · due 28 Dec 2026 · submitted", u:"https://superteam.fun/earn/listing/create-and-earn-with-transit-share-your-trading-experience"},
       {t:"Build Station: Winter Challenge | Race Updates", m:"1,000 USDC · due 19 Jan 2027 · submitted", u:"https://superteam.fun/earn/listing/build-station-winter-challenge-race-updates"},
       {t:"Superteam UK Internships with Startups", m:"1,000 USDG · due 13 Feb 2027 · UK-only", u:"https://superteam.fun/earn/listing/superteam-uk-internships-with-startups"},
-      {t:"Build an Autonomous Capital Agent on Solana & Compete for $500 in Rewards", m:"500 USDC · due 24 Dec 2026 · needs", u:"https://superteam.fun/earn/listing/build-an-autonomous-capital-agent-on-solana-and-compete-for-dollar500-in-rewards"}
+      {t:"Build an Autonomous Capital Agent on Solana & Compete for $500 in Rewards", m:"500 USDC · due 24 Dec 2026 · needs >=20 USDC", u:"https://superteam.fun/earn/listing/build-an-autonomous-capital-agent-on-solana-and-compete-for-dollar500-in-rewards"}
     ],
     github: [
       {t:"siccfo/sic-escrow #26 · Bounty W1-3 (15 USDC)", m:"draft PR exists · needs Base ETH gas"},
@@ -236,6 +236,14 @@ const SNAP = {
 const $ = id => document.getElementById(id);
 const fmt = n => n>=1e6 ? "$"+(n/1e6).toFixed(2)+"M" : "$"+Math.round(n).toLocaleString("en-US");
 const pct = n => (n>=0?"+":"")+n.toFixed(1)+"%";
+function feedMap(f){
+  return {
+    superteam: (f.superteam||[]).slice(0,5).map(x=>({t:x.title,m:[x.reward,x.token,"due "+(x.deadline||"").slice(0,10)].filter(Boolean).join(" · "),u:x.url})),
+    github: (f.github||[]).slice(0,3).map(x=>({t:(x.title||"").slice(0,70),m:(x.url||"").replace("https://github.com/","")})),
+    yields: (f.yields||[]).slice(0,5).map(x=>({t:x.project||x.symbol||x.name||"pool",m:(Math.round((x.apy||x.apyBase||0)*100)/100)+"% APY"})),
+    airdrops: (f.airdrops||[]).slice(0,3).map(x=>({t:(x.title||"").slice(0,70),m:"airdrops.io"}))
+  };
+}
 function render(d){
   const scan = d.scan || SNAP.scan, paper = d.paper || SNAP.paper, feeds = d.feeds || SNAP.feeds;
   $("sTotal").textContent = scan.total;
@@ -266,14 +274,6 @@ function render(d){
 function copyAddr(id){
   const t = $(id).textContent;
   if(navigator.clipboard) navigator.clipboard.writeText(t).then(()=>{},()=>{});
-}
-function feedMap(f){
-  return {
-    superteam: (f.superteam||[]).slice(0,5).map(x=>({t:x.title,m:[x.reward,x.token,"due "+(x.deadline||"").slice(0,10)].filter(Boolean).join(" · "),u:x.url})),
-    github: (f.github||[]).slice(0,3).map(x=>({t:(x.title||"").slice(0,70),m:(x.url||"").replace("https://github.com/","")})),
-    yields: (f.yields||[]).slice(0,5).map(x=>({t:x.project||x.symbol||x.name||"pool",m:(Math.round((x.apy||x.apyBase||0)*100)/100)+"% APY"})),
-    airdrops: (f.airdrops||[]).slice(0,3).map(x=>({t:(x.title||"").slice(0,70),m:"airdrops.io"}))
-  };
 }
 render(SNAP);
 (function tryLive(){
