@@ -229,8 +229,19 @@ function render(d){
 }
 
 $('f').addEventListener('submit', e => { e.preventDefault(); load(); });
-$('mint').value = samples[0][1];
-load();
+const qs = new URLSearchParams(location.search);
+if (qs.get('mint')) {
+  $('mint').value = qs.get('mint');
+  if (qs.get('bankroll')) $('bankroll').value = qs.get('bankroll');
+  if (qs.get('riskPct')) $('risk').value = qs.get('riskPct');
+}
+if (window.__PLAN__) {
+  if (window.__PLAN__.input && window.__PLAN__.input.mint) $('mint').value = window.__PLAN__.input.mint;
+  render(window.__PLAN__);
+} else {
+  $('mint').value = $('mint').value || samples[0][1];
+  load();
+}
 </script>
 </body>
 </html>
