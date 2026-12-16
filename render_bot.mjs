@@ -82,12 +82,19 @@ async function analyzeToken(address, hint = {}) {
     const danger = DANGER.test(rug.risks || '');
     const structPass = stats.insiderNetworksPct !== null && stats.insiderNetworksPct <= CFG.maxInsiderNetworksPct &&
       stats.top10NonPoolPct !== null && stats.top10NonPoolPct <= CFG.maxTop10NonPoolPct;
+    // Wash-trade proxy (mirrors structure_analyzer.mjs, 2026-12-16): tiny avg trade over many trades,
+    // or turnover >> liquidity with small tickets. Evidence: PUMPGO rug -104% and Zach -27.5% (avgTrade $6.14) both wash=true.
+    const volH1 = Math.round(+top.volume?.h1 || 0);
+    const n1 = +(top.txns?.h1?.buys || 0) + +(top.txns?.h1?.sells || 0);
+    const avgTradeH1 = n1 > 0 ? +(volH1 / n1).toFixed(2) : null;
+    const liqTurnover = liq > 0 ? +(vol / liq).toFixed(1) : null;
+    const washSuspect = (avgTradeH1 !== null && n1 >= 50 && avgTradeH1 < 10) || ((liqTurnover ?? 0) > 100 && (avgTradeH1 ?? 99) < 25);
     const pass = liq >= CFG.minLiq && vol >= CFG.minVol && mcap >= CFG.minMcap && mcap <= CFG.maxMcap &&
-      ageMin >= CFG.minAgeMin && rug.top10 !== null && rug.top10 <= CFG.maxTop10 && !danger && structPass;
+      ageMin >= CFG.minAgeMin && rug.top10 !== null && rug.top10 <= CFG.maxTop10 && !danger && structPass && !washSuspect;
     return {
       symbol: top.baseToken?.symbol || '?', name: top.baseToken?.name || '',
       address, price, liq: Math.round(liq), vol: Math.round(vol), mcap: Math.round(mcap),
-      volH1: Math.round(+top.volume?.h1 || 0),
+      volH1, avgTradeH1, liqTurnover, washSuspect,
       pc: { m5: +top.priceChange?.m5 || 0, h1: +top.priceChange?.h1 || 0, h6: +top.priceChange?.h6 || 0, h24: +top.priceChange?.h24 || 0 },
       ageMin, rug, ...stats, pass, assetClass: 'meme', source: hint.source || 'dexscreener_profiles',
       priority: +(Math.max(0, +top.priceChange?.h1 || 0) + 0.5 * Math.max(0, +top.priceChange?.h6 || 0)).toFixed(2),
